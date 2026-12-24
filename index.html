@@ -2027,6 +2027,24 @@ service cloud.firestore {
                 <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                   <div class="h-2 rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-indigo-500' : 'bg-amber-500'}" style="width: ${pct}%"></div>
                 </div>
+                ${(() => {
+                  const badges = [];
+                  LESSONS.forEach(l => {
+                    const lm = s.lessons && s.lessons[l.id];
+                    if (!lm) return;
+                    if (lm.quizScore !== undefined) {
+                      badges.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-semibold">Тест Ур.${l.id}: ${lm.quizScore}/12</span>`);
+                    }
+                    if (lm.practiceScore !== undefined) {
+                      badges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">Практ. Ур.${l.id}: ${lm.practiceScore}/${lm.practiceTotal || 3}</span>`);
+                    } else if (lm.practiceNote) {
+                      badges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">Практ. Ур.${l.id}: є опис</span>`);
+                    }
+                  });
+                  return badges.length
+                    ? `<div class="mt-1.5 flex flex-wrap gap-1">${badges.join('')}</div>`
+                    : '';
+                })()}
               </td>
               <td class="py-3.5 px-3">
                 ${(() => {
@@ -2121,6 +2139,12 @@ service cloud.firestore {
               </span>
             </div>
             <div class="text-slate-700 leading-snug">${escapeHtml(l.shortTitle)}</div>
+            ${meta.quizScore !== undefined ? `<div class="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold">Тест: ${meta.quizScore} / 12</div>` : ''}
+            ${meta.reflection && meta.reflection.rate ? `<div class="text-[11px] text-amber-700 mt-1">Самооцінка (рефлексія): <strong>${meta.reflection.rate}/5</strong></div>` : ''}
+            ${meta.reflection && meta.reflection.best ? `<div class="text-[11px] text-slate-600 mt-0.5">Цікаво: ${escapeHtml(meta.reflection.best)}</div>` : ''}
+            ${meta.reflection && meta.reflection.hard ? `<div class="text-[11px] text-rose-700 mt-0.5">Складно: ${escapeHtml(meta.reflection.hard)}</div>` : ''}
+            ${meta.practiceScore !== undefined ? `<div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">Практична: ${meta.practiceScore} / ${meta.practiceTotal || 3}</div>` : ''}
+            ${meta.practiceNote ? `<div class="text-[11px] text-slate-600 mt-0.5">Опис практичної: ${escapeHtml(meta.practiceNote)}</div>` : ''}
             ${meta.date ? `<div class="text-[11px] text-slate-500 mt-1">Дата: ${escapeHtml(meta.date)}</div>` : ''}
             ${meta.teacherNote ? `<div class="text-[11px] text-indigo-700 mt-1">Нотатка: ${escapeHtml(meta.teacherNote)}</div>` : ''}
           </div>`;
@@ -2540,7 +2564,12 @@ service cloud.firestore {
         const r2 = checkRow('pPyrV', 'pPyrE', 'pPyrF', 'pPyrStatus', [5, 8, 5]);
         const r3 = checkRow('pOctV', 'pOctE', 'pOctF', 'pOctStatus', [6, 12, 8]);
         const totalOk = [r1, r2, r3].filter(Boolean).length;
-        document.getElementById('l1PracticeResult').textContent = `Правильно заповнено: ${totalOk} з 3 фігур`;
+        const m1 = getMeta(1);
+        m1.practiceScore = totalOk;
+        m1.practiceTotal = 3;
+        m1.practiceCheckedAt = new Date().toISOString();
+        saveState();
+        document.getElementById('l1PracticeResult').textContent = `Правильно заповнено: ${totalOk} з 3 фігур (збережено для вчителя)`;
         if (totalOk === 3) showToast('Усі 3 фігури заповнено правильно!');
       });
       document.getElementById('l1PracticeNote').addEventListener('input', e => {
