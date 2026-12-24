@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тривимірне моделювання — 11 клас (35 уроків)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Firebase Compat SDK (активується автоматично після заповнення FIREBASE_CONFIG нижче) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Interactive 3D wireframe cube in hero */
+    .cube-scene {
+      width: 84px;
+      height: 84px;
+      perspective: 360px;
+      cursor: pointer;
+    }
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateCube 14s linear infinite;
+    }
+    .cube.paused {
+      animation-play-state: paused;
+    }
+    .cube-face {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      border: 1.5px solid rgba(129, 140, 248, 0.72);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(14, 165, 233, 0.08));
+      border-radius: 6px;
+      box-shadow: inset 0 0 18px rgba(99, 102, 241, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(224, 231, 255, 0.75);
+      user-select: none;
+    }
+    .cube-face.front  { transform: rotateY(0deg) translateZ(42px); }
+    .cube-face.back   { transform: rotateY(180deg) translateZ(42px); }
+    .cube-face.right  { transform: rotateY(90deg) translateZ(42px); }
+    .cube-face.left   { transform: rotateY(-90deg) translateZ(42px); }
+    .cube-face.top    { transform: rotateX(90deg) translateZ(42px); }
+    .cube-face.bottom { transform: rotateX(-90deg) translateZ(42px); }
+    @keyframes rotateCube {
+      0%   { transform: rotateX(-22deg) rotateY(0deg); }
+      100% { transform: rotateX(-22deg) rotateY(360deg); }
+    }
+
+    /* Subtle grid pattern for hero */
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Smooth card hover */
+    .lesson-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Custom scrollbar for filter row */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print styling */
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      header.hero-banner {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-bottom: 2px solid #0f172a;
+        padding: 12px 0 !important;
+      }
+      header.hero-banner * { color: #0f172a !important; }
+      .print-table-only #cardsContainer { display: none !important; }
+      .print-table-only #tableContainer { display: block !important; }
+      table { font-size: 11px !important; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HERO HEADER -->
+  <header class="hero-banner bg-slate-900 text-white relative overflow-hidden">
+    <div class="hero-grid absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10">
+      <!-- Top Account & Teacher Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-white/10 no-print">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs">
+            <span id="accountDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="accountLabel" class="font-medium text-slate-200">Локальний режим (без входу)</span>
+          </div>
+          <button id="googleSignInBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold shadow-sm transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Увійти через Google</span>
+          </button>
+          <button id="openAuthBtn" type="button" class="px-3 py-1.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition">
+            Увійти як учень
+          </button>
+          <button id="logoutBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-medium transition">
+            Вийти
+          </button>
+        </div>
+        <button id="toggleTeacherViewBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35 text-xs font-semibold transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="toggleTeacherViewLabel">Кабінет учителя</span>
+        </button>
+      </div>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              Інформатика · 11 клас
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30">
+              Вибірковий модуль · 35 год.
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Тривимірне моделювання
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Інтерактивний навчальний план курсу за програмою рівня стандарту (Наказ МОН №&nbsp;1407 від 23.10.2017). Оберіть урок, щоб переглянути повну тему, відмітити виконання або спланувати підключення інтерактивного додатка.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-6 shrink-0">
+          <!-- Interactive 3D Cube -->
+          <div class="hidden sm:flex flex-col items-center gap-7 pt-4 pr-6 no-print">
+            <div class="cube-scene" id="cubeToggle" role="button" tabindex="0" aria-label="Зупинити або запустити обертання куба" title="Клікніть, щоб зупинити / запустити обертання">
+              <div class="cube" id="cube3d">
+                <div class="cube-face front">3D</div>
+                <div class="cube-face back">UV</div>
+                <div class="cube-face right">MESH</div>
+                <div class="cube-face left">X·Y·Z</div>
+                <div class="cube-face top">RENDER</div>
+                <div class="cube-face bottom">ANIM</div>
+              </div>
+            </div>
+            <span id="cubeHint" class="text-[11px] text-slate-400">Клік — пауза</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Stats Strip -->
+      <div class="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 backdrop-blur-sm">
+          <div class="text-xs text-slate-400">Всього уроків</div>
+          <div class="text-2xl font-bold mt-0.5 tabular-nums" id="statTotal">35</div>
+          <div class="text-[11px] text-slate-400 mt-1">6 навчальних тем</div>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 backdrop-blur-sm">
+          <div class="text-xs text-slate-400">Пройдено</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span class="text-2xl font-bold tabular-nums text-emerald-300" id="statCompleted">0</span>
+            <span class="text-xs text-slate-400 tabular-nums" id="statPercent">0%</span>
+          </div>
+          <div class="w-full bg-white/10 rounded-full h-1.5 mt-2 overflow-hidden">
+            <div id="progressBar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 backdrop-blur-sm">
+          <div class="text-xs text-slate-400">Додатки готові</div>
+          <div class="text-2xl font-bold mt-0.5 tabular-nums text-sky-300" id="statAppsReady">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">в розробці: <span id="statAppsInProgress">0</span></div>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 backdrop-blur-sm">
+          <div class="text-xs text-slate-400">З датами проведення</div>
+          <div class="text-2xl font-bold mt-0.5 tabular-nums text-indigo-300" id="statDated">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">зберігається локально</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div id="studentView" class="space-y-6">
+    <!-- Access Status Banner (pending / rejected) -->
+    <div id="accessBanner" class="hidden rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span id="accessBannerIcon" class="text-xl leading-none mt-0.5">⏳</span>
+        <div>
+          <div id="accessBannerTitle" class="text-sm font-bold"></div>
+          <p id="accessBannerText" class="text-xs mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar: Search, View Toggle, Actions -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4 no-print">
+      <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+        <!-- Search -->
+        <div class="relative flex-1 max-w-xl">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Пошук за темою, номером, терміном (Extrude, UV, анімація) чи сторінкою..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
+          />
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Completion filter -->
+          <select id="statusFilter" aria-label="Фільтр за статусом" class="text-sm rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+            <option value="all">Всі статуси</option>
+            <option value="done">Пройдено</option>
+            <option value="todo">Не пройдено</option>
+            <option value="ready">Додаток готовий</option>
+            <option value="in_progress">Додаток в розробці</option>
+          </select>
+
+          <!-- View Switcher -->
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label="Режим відображення">
+            <button id="viewCardsBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+              Картки
+            </button>
+            <button id="viewTableBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+              Таблиця КТП
+            </button>
+          </div>
+
+          <!-- Print & Export -->
+          <button id="printBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="Друк або збереження у PDF">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span class="hidden sm:inline">Друк</span>
+          </button>
+          <button id="exportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition" title="Експорт дат, статусів і нотаток у JSON">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="hidden sm:inline">Експорт</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic Filter Chips -->
+      <div id="topicChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </section>
+
+    <!-- Results meta -->
+    <div class="flex items-center justify-between text-xs text-slate-500 px-1 no-print">
+      <span id="resultsCount">Показано 35 із 35 уроків</span>
+      <button id="resetFiltersBtn" type="button" class="hidden text-indigo-600 hover:text-indigo-800 font-semibold">
+        Скинути фільтри
+      </button>
+    </div>
+
+    <!-- CARDS VIEW -->
+    <section id="cardsContainer" class="space-y-8"></section>
+
+    <!-- TABLE VIEW -->
+    <section id="tableContainer" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+            <tr>
+              <th class="py-3.5 px-3 text-center w-14">№</th>
+              <th class="py-3.5 px-3 w-36">Дата уроку</th>
+              <th class="py-3.5 px-4">Тема уроку</th>
+              <th class="py-3.5 px-3 w-28">Примітки</th>
+              <th class="py-3.5 px-3 w-36 no-print">Статус додатка</th>
+              <th class="py-3.5 px-3 text-center w-24 no-print">Пройдено</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Empty state -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="text-3xl mb-2">🔍</div>
+      <h3 class="text-base font-bold text-slate-800">Уроків не знайдено</h3>
+      <p class="text-sm text-slate-500 mt-1">Спробуйте змінити пошуковий запит або скинути вибрані фільтри.</p>
+      <button id="emptyResetBtn" type="button" class="mt-4 px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition">
+        Показати всі 35 уроків
+      </button>
+    </section>
+    </div>
+
+    <!-- TEACHER CABINET VIEW -->
+    <div id="teacherView" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold mb-2">
+            Кабінет учителя
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">Моніторинг прогресу учнів</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Переглядайте виконання 35 уроків по кожному учню, імпортуйте файли звітів (.json) та вивантажуйте зведену таблицю (.csv) для журналу.
+          </p>
+        </div>
+        <button id="backToLessonsBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          ← До списку уроків
+        </button>
+      </div>
+
+      <!-- Teacher KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Всього учнів</div>
+          <div id="tStatStudents" class="text-2xl font-bold text-slate-900 mt-0.5 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Середній прогрес</div>
+          <div id="tStatAvg" class="text-2xl font-bold text-indigo-600 mt-0.5 tabular-nums">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Найкращий результат</div>
+          <div id="tStatMax" class="text-2xl font-bold text-emerald-600 mt-0.5 tabular-nums">0 / 35</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Усього відміток</div>
+          <div id="tStatTotalDone" class="text-2xl font-bold text-sky-600 mt-0.5 tabular-nums">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Очікують підтвердження</div>
+          <div id="tStatPending" class="text-2xl font-bold text-amber-600 mt-0.5 tabular-nums">0</div>
+        </div>
+      </div>
+
+      <!-- Teacher Toolbar -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+          <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+            <input id="tSearchInput" type="search" placeholder="Пошук учня за прізвищем або кодом..." class="flex-1 max-w-md px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
+            <select id="tClassFilter" aria-label="Фільтр за класом" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:border-indigo-500 outline-none">
+              <option value="all">Всі класи</option>
+            </select>
+            <select id="tAccessFilter" aria-label="Фільтр за доступом" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:border-indigo-500 outline-none">
+              <option value="all">Всі статуси доступу</option>
+              <option value="pending">Очікують підтвердження</option>
+              <option value="approved">Підтверджені</option>
+              <option value="rejected">Відхилені</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label="Формат перегляду класу">
+              <button id="tViewListBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">Список</button>
+              <button id="tViewMatrixBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Матриця 1–35</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Імпорт JSON</span>
+              <input id="importStudentsInput" type="file" accept=".json" multiple class="hidden" />
+            </label>
+            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+              Експорт CSV
+            </button>
+            <button id="addStudentQuickBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+              + Додати учня
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pre-approved Google Emails Allowlist -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Список дозволених Google-акаунтів</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Учні з цього списку отримують доступ автоматично після входу через Google. Інші потрапляють у чергу «Очікують підтвердження».</p>
+          </div>
+          <form id="allowlistForm" class="flex items-center gap-2 shrink-0">
+            <input id="allowEmailInput" type="email" required placeholder="uchen@gmail.com" class="w-48 sm:w-56 px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
+            <button type="submit" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition whitespace-nowrap">
+              + Дозволити
+            </button>
+          </form>
+        </div>
+        <div id="allowlistTags" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Teacher List Table -->
+      <section id="teacherListWrap" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+              <tr>
+                <th class="py-3.5 px-4">Учень</th>
+                <th class="py-3.5 px-3 w-28">Клас</th>
+                <th class="py-3.5 px-4 w-56">Прогрес</th>
+                <th class="py-3.5 px-3 w-36">Доступ</th>
+                <th class="py-3.5 px-4 text-right w-56">Дії</th>
+              </tr>
+            </thead>
+            <tbody id="teacherTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Teacher 35-Lesson Matrix -->
+      <section id="teacherMatrixWrap" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead id="teacherMatrixHead" class="bg-slate-50 border-b border-slate-200 text-slate-600"></thead>
+            <tbody id="teacherMatrixBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Empty Teacher State -->
+      <section id="teacherEmptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div class="text-3xl mb-2">👥</div>
+        <h3 class="text-base font-bold text-slate-800">Список учнів порожній</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          Додайте учнів вручну, увійдіть як учень на цій сторінці або завантажте один чи кілька JSON-звітів, які надіслали учні.
+        </p>
+      </section>
+
+      <!-- Firebase Google Auth & Firestore Setup Card -->
+      <section class="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Хмарна синхронізація через Google (Firebase)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Додайте ключі вашого безкоштовного проєкту Firebase прямо в код цієї сторінки (`FIREBASE_CONFIG` та `TEACHER_EMAILS`), щоб учні входили через Google, а прогрес оновлювався тут автоматично.
+            </p>
+          </div>
+          <span id="firebaseStatusBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+            Локальний режим
+          </span>
+        </div>
+
+        <details class="group rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+          <summary class="font-semibold text-slate-900 cursor-pointer select-none flex items-center justify-between">
+            <span>Показати готові правила безпеки Firestore Rules</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="mt-3 space-y-2.5">
+            <pre id="firestoreRulesCode" class="bg-slate-900 text-slate-100 rounded-xl p-3.5 overflow-x-auto text-[11px] leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isTeacher() {
+      return request.auth != null && request.auth.token.email == 'lubenec13@gmail.com';
+    }
+    match /allowed_emails/{email} {
+      allow read: if request.auth != null;
+      allow write: if isTeacher();
+    }
+    match /progress/{userId} {
+      allow read: if isTeacher() || (request.auth != null && request.auth.uid == userId);
+      allow create: if isTeacher() || (request.auth != null && request.auth.uid == userId
+        && (request.resource.data.status == 'pending'
+            || exists(/databases/$(database)/documents/allowed_emails/$(request.auth.token.email))));
+      allow update: if isTeacher() || (request.auth != null && request.auth.uid == userId
+        && resource.data.status == 'approved'
+        && request.resource.data.status == 'approved');
+      allow delete: if isTeacher();
+    }
+  }
+}</pre>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">Скопіюйте у Firebase Console → Firestore Database → Rules і замініть email учителя.</span>
+              <button id="copyRulesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">
+                Копіювати правила
+              </button>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- INTERACTIVE LESSON 1 VIEW -->
+    <div id="lesson1View" class="hidden space-y-5">
+      <!-- Lesson Header -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Урок № 1</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">Тема 1 · с. 100–102</span>
+            <span id="l1QuizScoreBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"></span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Тривимірна графіка. Основні поняття. Моделювання</h2>
+          <p class="text-xs text-slate-500 mt-1">Оберіть вкладку нижче, щоб пройти урок по кроках: теорія, 3D-вправа, тест (12 питань), практика, ДЗ та рефлексія.</p>
+        </div>
+        <button id="l1BackBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          ← До списку уроків
+        </button>
+      </div>
+
+      <!-- 5-Tab Navigation -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Розділи уроку">
+        <button type="button" data-l1tab="theory" class="l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">1. Теорія</button>
+        <button type="button" data-l1tab="interactive" class="l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">2. Інтерактивні вправи</button>
+        <button type="button" data-l1tab="practice" class="l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">3. Практичне завдання</button>
+        <button type="button" data-l1tab="homework" class="l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">4. Домашнє завдання</button>
+        <button type="button" data-l1tab="reflection" class="l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">5. Рефлексія</button>
+      </div>
+
+      <!-- TAB 1: THEORY -->
+      <div id="l1PanelTheory" class="l1-tab-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Чим 3D-графіка відрізняється від 2D?</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-bold text-slate-800">2D-графіка</div>
+                <p class="text-slate-600 leading-relaxed">Дві осі координат: <strong>X</strong> (ширина) та <strong>Y</strong> (висота). Зображення плоске (пікселі або векторні криві).</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                <div class="font-bold text-indigo-900">3D-графіка</div>
+                <p class="text-indigo-800 leading-relaxed">Три осі координат: <strong>X</strong>, <strong>Y</strong> та <strong>Z</strong> (глибина). Об'єкти мають об'єм, світло, тіні та перспективу.</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong>Тривимірне моделювання</strong> — процес створення цифрової об'ємної моделі об'єкта у спеціальних програмах (наприклад, Blender, Autodesk Maya, 3ds Max, Tinkercad).
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Елементи полігональної сітки (Mesh)</h3>
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="font-extrabold text-sky-900 text-base">V</div>
+                <div class="font-semibold text-sky-800 mt-0.5">Вершина</div>
+                <div class="text-[11px] text-sky-700 mt-1">Точка (x, y, z)</div>
+              </div>
+              <div class="p-3 rounded-xl bg-violet-50 border border-violet-200">
+                <div class="font-extrabold text-violet-900 text-base">E</div>
+                <div class="font-semibold text-violet-800 mt-0.5">Ребро</div>
+                <div class="text-[11px] text-violet-700 mt-1">Відрізок між V</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="font-extrabold text-emerald-900 text-base">F</div>
+                <div class="font-semibold text-emerald-800 mt-0.5">Грань</div>
+                <div class="text-[11px] text-emerald-700 mt-1">Плоский полігон</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Для опуклого багатогранника виконується формула Ейлера: <strong>V − E + F = 2</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Основні види 3D-моделювання</h3>
+            <ul class="space-y-2 text-xs text-slate-700">
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Полігональне (Mesh)</strong> — модель будується з вершин, ребер і полігонів (трикутників або чотирикутників). Найпоширеніше для ігор та кіно.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Сплайнове (NURBS)</strong> — поверхня формується плавними математичними кривими. Зручно для автомобілів і промислового дизайну.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Воксельне</strong> — об'єкт складається з об'ємних пікселів (кубиків), схожих на блоки у Minecraft.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Скульптування (Sculpting)</strong> — «ліплення» віртуальної глини пензлями для створення органічних форм і персонажів.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Основні етапи створення 3D-сцени</h3>
+            <ol class="space-y-2 text-xs text-slate-700">
+              <li class="flex items-start gap-2.5 p-2 rounded-xl bg-indigo-50/60"><span class="font-bold text-indigo-700">1.</span><span><strong>Моделювання</strong> — створення геометрії об'єктів із примітивів.</span></li>
+              <li class="flex items-start gap-2.5 p-2 rounded-xl bg-sky-50/60"><span class="font-bold text-sky-700">2.</span><span><strong>Матеріали й текстури</strong> — налаштування кольору, блиску, прозорості, накладання зображень.</span></li>
+              <li class="flex items-start gap-2.5 p-2 rounded-xl bg-amber-50/60"><span class="font-bold text-amber-700">3.</span><span><strong>Освітлення та камери</strong> — виставлення джерел світла та ракурсу зйомки.</span></li>
+              <li class="flex items-start gap-2.5 p-2 rounded-xl bg-rose-50/60"><span class="font-bold text-rose-700">4.</span><span><strong>Анімація</strong> (за потреби) — рух об'єктів і камер у часі.</span></li>
+              <li class="flex items-start gap-2.5 p-2 rounded-xl bg-emerald-50/60"><span class="font-bold text-emerald-700">5.</span><span><strong>Рендеринг</strong> — прорахунок фінального зображення або відео.</span></li>
+            </ol>
+          </div>
+        </div>
+        <!-- Application areas + Software overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Сфери застосування 3D-графіки</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Архітектура та інтер'єр</strong> — візуалізація будівель і ремонтів ще до початку робіт.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Кіно й анімація</strong> — спецефекти (VFX), повнометражні 3D-мультфільми та персонажі.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Відеоігри та VR/AR</strong> — тривимірні світи, локації, моделі зброї й транспорту в реальному часі.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Медицина й наука</strong> — 3D-моделі органів, молекул, протезування та симуляції.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Промисловість і 3D-друк</strong> — прототипи деталей, корпусів, меблів і побутових виробів.</div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Освіта</strong> — наочні інтерактивні моделі для фізики, хімії, біології та геометрії.</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Популярні програми для 3D-моделювання</h3>
+            <ul class="space-y-2 text-xs text-slate-700">
+              <li class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100"><strong>Blender</strong> — безкоштовний універсальний пакет (моделювання, анімація, скульптування, рендеринг). Основний для нашого курсу.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Tinkercad</strong> — простий безкоштовний онлайн-редактор у браузері, ідеальний для перших моделей та 3D-друку.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>Autodesk Maya / 3ds Max</strong> — професійні стандарти для кіноіндустрії, анімації та геймдеву.</li>
+              <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>SketchUp</strong> — зручний інструмент для швидкого проєктування будівель, кімнат і меблів.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Glossary -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Короткий словник базових термінів</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-slate-700">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Сцена</strong> — віртуальний 3D-простір, у якому розміщено всі об'єкти, світло та камери.</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Примітив</strong> — базова проста фігура (куб, сфера, циліндр, конус, тор).</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Полігон</strong> — пласка грань (зазвичай трикутник або чотирикутник), з яких складається сітка.</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Текстура</strong> — растрове або процедурне зображення, яке накладають на поверхню моделі.</div>
+          </div>
+        </div>
+
+        <!-- External 3D Graphics Examples -->
+        <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-sm p-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold">Де подивитися реальні приклади 3D-графіки</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Переглядайте готові 3D-сцени та інтерактивні моделі прямо у браузері (відкриються в новій вкладці).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <a href="https://sketchfab.com/explore" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+              <div class="font-bold text-sky-300">Sketchfab ↗</div>
+              <div class="text-slate-300 mt-1 leading-relaxed">Тисячі інтерактивних 3D-моделей, які можна обертати й оглядати з сіткою (Wireframe).</div>
+            </a>
+            <a href="https://www.blender.org/about/projects/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+              <div class="font-bold text-amber-300">Blender Studio ↗</div>
+              <div class="text-slate-300 mt-1 leading-relaxed">Приклади відкритих короткометражних 3D-мультфільмів і сцен, створених у Blender.</div>
+            </a>
+            <a href="https://www.tinkercad.com/things" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+              <div class="font-bold text-emerald-300">Tinkercad Gallery ↗</div>
+              <div class="text-slate-300 mt-1 leading-relaxed">Навчальні 3D-моделі з простих примітивів, готові для 3D-друку.</div>
+            </a>
+            <a href="https://www.artstation.com/" target="_blank" rel="noopener noreferrer" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+              <div class="font-bold text-indigo-300">ArtStation ↗</div>
+              <div class="text-slate-300 mt-1 leading-relaxed">Професійні роботи 3D-художників із комп'ютерних ігор, кіно та анімації.</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INTERACTIVE EXERCISES (3D Lab + 12-Question Quiz) -->
+      <div id="l1PanelInteractive" class="l1-tab-panel hidden space-y-5">
+        <!-- Interactive 3D Primitive Viewer -->
+        <section class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold">Інтерактивна 3D-лабораторія примітивів</h3>
+              <p class="text-xs text-slate-400">Перетягуйте фігуру мишкою або пальцем, щоб обертати її у просторі X·Y·Z.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-shape="cube" class="l1-shape-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500 text-white transition">Куб</button>
+              <button type="button" data-shape="pyramid" class="l1-shape-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">Піраміда</button>
+              <button type="button" data-shape="octahedron" class="l1-shape-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">Октаедр</button>
+              <button type="button" id="l1WireToggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30 hover:bg-sky-500/30 transition">Режим: Сітка + грані</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-0">
+            <div class="md:col-span-2 flex items-center justify-center bg-slate-950/50 p-4">
+              <canvas id="l1Canvas" width="520" height="300" class="w-full max-w-[520px] h-[260px] sm:h-[300px] cursor-grab active:cursor-grabbing touch-none"></canvas>
+            </div>
+            <div class="p-5 flex flex-col justify-between gap-4 border-t md:border-t-0 md:border-l border-white/10 text-xs">
+              <div class="space-y-3">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Топологія фігури</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <div id="l1VertCount" class="text-xl font-bold text-sky-300 tabular-nums">8</div>
+                    <div class="text-[10px] text-slate-400">Вершин (V)</div>
+                  </div>
+                  <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <div id="l1EdgeCount" class="text-xl font-bold text-violet-300 tabular-nums">12</div>
+                    <div class="text-[10px] text-slate-400">Ребер (E)</div>
+                  </div>
+                  <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <div id="l1FaceCount" class="text-xl font-bold text-emerald-300 tabular-nums">6</div>
+                    <div class="text-[10px] text-slate-400">Граней (F)</div>
+                  </div>
+                </div>
+                <div id="l1EulerCheck" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-medium text-center">
+                  Ейлер: 8 − 12 + 6 = 2 ✓
+                </div>
+              </div>
+              <button type="button" id="l1AutoRotateBtn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold transition">
+                Пауза обертання
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Expanded 12-Question Quiz -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Тест для самоперевірки (12 запитань)</h3>
+              <p class="text-xs text-slate-500">Результат автоматично зберігається у вашому профілі учня та відображається вчителю.</p>
+            </div>
+            <button type="button" id="l1ResetQuizBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 self-start sm:self-auto">
+              Пройти заново
+            </button>
+          </div>
+          <div id="l1QuizContainer" class="space-y-3.5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div id="l1QuizResult" class="text-sm font-semibold text-slate-700">Відповідайте на запитання, щоб побачити результат.</div>
+            <button type="button" id="l1MarkDoneBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              ✓ Позначити Урок 1 як пройдений
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: PRACTICAL TASK -->
+      <div id="l1PanelPractice" class="l1-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Практичне завдання: досліджуємо 3D-примітиви</h3>
+            <p class="text-xs text-slate-500 mt-1">Відкрийте вкладку «2. Інтерактивні вправи», огляньте три фігури в 3D-лабораторії та заповніть таблицю нижче. Перевірте себе кнопкою «Перевірити таблицю».</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2.5 px-3">Фігура</th>
+                  <th class="py-2.5 px-3">Вершини (V)</th>
+                  <th class="py-2.5 px-3">Ребра (E)</th>
+                  <th class="py-2.5 px-3">Грані (F)</th>
+                  <th class="py-2.5 px-3">Статус</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800">Куб</td>
+                  <td class="py-2.5 px-3"><input type="number" id="pCubeV" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pCubeE" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pCubeF" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3" id="pCubeStatus">—</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800">Чотирикутна піраміда</td>
+                  <td class="py-2.5 px-3"><input type="number" id="pPyrV" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pPyrE" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pPyrF" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3" id="pPyrStatus">—</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800">Октаедр</td>
+                  <td class="py-2.5 px-3"><input type="number" id="pOctV" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pOctE" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3"><input type="number" id="pOctF" class="w-20 px-2 py-1 rounded-lg border border-slate-200" /></td>
+                  <td class="py-2.5 px-3" id="pOctStatus">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="l1CheckPracticeBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Перевірити таблицю
+            </button>
+            <span id="l1PracticeResult" class="text-xs font-medium text-slate-600"></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-2.5">
+          <h4 class="text-sm font-bold text-slate-900">Творча міні-робота (додатково)</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Оберіть будь-який реальний предмет у класі чи вдома (наприклад, стілець, чашку, лампу, книгу) та запишіть, з яких простих 3D-примітивів (куб, циліндр, сфера, конус, піраміда) його можна скласти.
+          </p>
+          <textarea id="l1PracticeNote" rows="3" placeholder="Наприклад: Настільна лампа — циліндр (основа) + 2 тонкі циліндри (ніжка) + усічений конус (абажур) + сфера (лампочка)." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 4: HOMEWORK -->
+      <div id="l1PanelHomework" class="l1-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Домашнє завдання</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">Базовий рівень</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">
+                <li>Опрацювати матеріал підручника (с. 100–102).</li>
+                <li>Вивчити визначення: 3D-графіка, моделювання, вершина, ребро, грань, рендеринг.</li>
+                <li>Пройти тест на 12 запитань на результат не нижче 9/12.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+              <div class="font-bold text-indigo-950">Творчий рівень (за бажанням)</div>
+              <ul class="list-disc pl-4 space-y-1 text-indigo-900 leading-relaxed">
+                <li>Знайти 2–3 приклади застосування 3D-графіки у вашій майбутній професії або хобі.</li>
+                <li>Записати короткий опис (3–5 речень) у поле нотаток практичного завдання або в зошит.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="text-xs font-bold text-slate-800">Чек-лист виконання ДЗ:</div>
+            <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="hwReadCheck" class="w-4 h-4 rounded accent-emerald-600" />
+              <span>Прочитав(ла) с. 100–102 підручника / вкладку «Теорія»</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="hwQuizCheck" class="w-4 h-4 rounded accent-emerald-600" />
+              <span>Пройшов(ла) тест із 12 запитань</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="hwPracticeCheck" class="w-4 h-4 rounded accent-emerald-600" />
+              <span>Заповнив(ла) таблицю V / E / F у практичному завданні</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: REFLECTION -->
+      <div id="l1PanelReflection" class="l1-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Рефлексія: оцініть своє розуміння теми</h3>
+            <p class="text-xs text-slate-500 mt-1">Ваша відповідь зберігається у профілі та допомагає вчителю побачити, які моменти варто повторити.</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-slate-700">Наскільки добре ви засвоїли матеріал уроку (1–5)?</div>
+            <div id="l1MoodRow" class="flex flex-wrap gap-2">
+              <button type="button" data-rate="1" class="l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">1 · Складно</button>
+              <button type="button" data-rate="2" class="l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">2 · Потрібна допомога</button>
+              <button type="button" data-rate="3" class="l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">3 · Частково</button>
+              <button type="button" data-rate="4" class="l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">4 · Добре</button>
+              <button type="button" data-rate="5" class="l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">5 · Усе зрозуміло!</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="l1RefBest" class="block text-xs font-semibold text-slate-700 mb-1.5">Що було найцікавішим на уроці?</label>
+              <textarea id="l1RefBest" rows="3" placeholder="Наприклад: обертати 3D-фігури та перевіряти формулу Ейлера..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+            </div>
+            <div>
+              <label for="l1RefHard" class="block text-xs font-semibold text-slate-700 mb-1.5">Що залишилося незрозумілим або складним?</label>
+              <textarea id="l1RefHard" rows="3" placeholder="Якщо питань немає — так і напишіть!" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <span id="l1RefSavedHint" class="text-xs text-slate-500"></span>
+            <button type="button" id="l1SaveRefBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Зберегти рефлексію
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 bg-white mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+      <div>
+        Джерело КТП: Орієнтовне календарно-тематичне планування, модуль «Тривимірне моделювання» (35 год.), 10(11) клас · Мацаєнко С.В. ©
+      </div>
+      <div>
+        Наказ МОН України № 1407 від 23 жовтня 2017 року
+      </div>
+    </div>
+  </footer>
+
+  <!-- LESSON DETAIL MODAL -->
+  <div id="lessonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalNumberBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-900 text-white"></span>
+            <span id="modalTopicBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-semibold"></span>
+            <span id="modalPageBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hidden"></span>
+          </div>
+          <h2 id="modalTitle" class="text-lg font-bold text-slate-900 leading-snug"></h2>
+        </div>
+        <button id="modalCloseBtn" type="button" class="p-2 -mr-2 -mt-1 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Закрити вікно">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Exact full topic -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Повне формулювання з календарного планування
+          </div>
+          <p id="modalFullText" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <!-- Stage 1 interactive app banner -->
+        <div class="bg-indigo-50 border border-indigo-200/70 rounded-xl p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2 2 7l10 5 10-5-10-5Z"></path>
+              <path d="m2 17 10 5 10-5"></path>
+              <path d="m2 12 10 5 10-5"></path>
+            </svg>
+          </div>
+          <div class="text-sm">
+            <div class="font-semibold text-indigo-950">Інтерактивний додаток до уроку</div>
+            <p class="text-indigo-800/90 mt-0.5 text-xs leading-relaxed">
+              Етап 1: сторінку зі структурою курсу створено. Статус розробки та нотатки нижче можна оновлювати для планування наступних етапів.
+            </p>
+          </div>
+        </div>
+
+        <!-- Editable Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="modalDateInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Дата проведення</label>
+            <input id="modalDateInput" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+          </div>
+          <div>
+            <label for="modalAppStatus" class="block text-xs font-semibold text-slate-700 mb-1.5">Статус розробки додатка</label>
+            <select id="modalAppStatus" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none bg-white">
+              <option value="planned">Заплановано</option>
+              <option value="in_progress">В розробці</option>
+              <option value="ready">Готово</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+          <input id="modalDoneCheck" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+          <span class="text-sm font-medium text-slate-800">Відмітити урок як пройдений</span>
+        </label>
+
+        <div>
+          <label for="modalNotesInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Нотатки вчителя / ідеї для інтерактивної вправи</label>
+          <textarea id="modalNotesInput" rows="3" placeholder="Наприклад: додати симулятор обертання осей X, Y, Z або тест на знання гарячих клавіш..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-t border-slate-100">
+        <button id="modalPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          ← Попередній
+        </button>
+        <button id="modalNextBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          Наступний →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h2 id="authModalTitle" class="text-base font-bold text-slate-900">Вхід учня</h2>
+        <button id="authCloseBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Закрити">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="authForm" class="p-6 space-y-4">
+        <div>
+          <label for="authNameInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Прізвище та ім'я *</label>
+          <input id="authNameInput" type="text" required placeholder="Наприклад: Коваленко Олександр" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="authClassInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Клас *</label>
+            <input id="authClassInput" type="text" required placeholder="11-А" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+          </div>
+          <div>
+            <label for="authCodeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Код учня (необов'язково)</label>
+            <input id="authCodeInput" type="text" placeholder="11A-05" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Прогрес зберігається окремо для кожного учня у цьому браузері та додається до файлу експорту для передачі вчителю.
+        </p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="authCancelBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            Скасувати
+          </button>
+          <button id="authSubmitBtn" type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition">
+            Зберегти та увійти
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TEACHER: STUDENT DETAIL MODAL -->
+  <div id="studentDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print" role="dialog" aria-modal="true" aria-labelledby="sdModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100">
+        <div>
+          <h2 id="sdModalTitle" class="text-lg font-bold text-slate-900"></h2>
+          <p id="sdModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="sdCloseBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Закрити">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto">
+        <div id="sdLessonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg no-print"></div>
+
+  <script>
+    // =========================================================================
+    // НАЛАШТУВАННЯ GOOGLE-ВХОДУ ТА ХМАРНОЇ БАЗИ (FIREBASE)
+    // =========================================================================
+    // 1. Вкажіть ваш Google email (усі інші акаунти вважатимуться учнями)
+    const TEACHER_EMAILS = [
+      'lubenec13@gmail.com'
+    ];
+
+    // 2. Вставте дані з Firebase Console → Project settings → Your apps → Web
+    const FIREBASE_CONFIG = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
+
+    const isFirebaseConfigured = () => !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.authDomain);
+    let fbAuth = null;
+    let fbDb = null;
+    let fbRosterUnsub = null;
+    let fbSaveTimer = null;
+    let isCloudUser = false;
+
+    const TOPICS = [
+      { id: 1, short: 'Тема 1', name: 'Тема 1. Тривимірна графіка', color: 'indigo', badge: 'bg-indigo-100 text-indigo-800', dot: 'bg-indigo-500', border: 'border-indigo-200', headerBg: 'bg-indigo-50/70' },
+      { id: 2, short: 'Тема 2', name: 'Тема 2. Створення простих тривимірних об\'єктів', color: 'sky', badge: 'bg-sky-100 text-sky-800', dot: 'bg-sky-500', border: 'border-sky-200', headerBg: 'bg-sky-50/70' },
+      { id: 3, short: 'Тема 3', name: 'Тема 3. Створення та редагування тривимірних об\'єктів неправильної форми', color: 'violet', badge: 'bg-violet-100 text-violet-800', dot: 'bg-violet-500', border: 'border-violet-200', headerBg: 'bg-violet-50/70' },
+      { id: 4, short: 'Тема 4', name: 'Тема 4. Матеріали і текстури', color: 'amber', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500', border: 'border-amber-200', headerBg: 'bg-amber-50/70' },
+      { id: 5, short: 'Тема 5', name: 'Тема 5. Тривимірна анімація', color: 'rose', badge: 'bg-rose-100 text-rose-800', dot: 'bg-rose-500', border: 'border-rose-200', headerBg: 'bg-rose-50/70' },
+      { id: 6, short: 'Тема 6', name: 'Тема 6. Візуалізація та рендеринг', color: 'emerald', badge: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500', border: 'border-emerald-200', headerBg: 'bg-emerald-50/70' }
+    ];
+
+    const LESSONS = [
+      // Тема 1
+      { id: 1, topicId: 1, fullTitle: 'Інструктаж з БЖД. Тривимірна графіка. Основні поняття тривимірної графіки. Моделювання', shortTitle: 'Тривимірна графіка. Основні поняття тривимірної графіки. Моделювання', notes: 'с. 100-102' },
+      { id: 2, topicId: 1, fullTitle: 'Інструктаж з БЖД. Класифікація програм для роботи з тривимірною графікою. Тривимірна система координат. Проекції на площину.', shortTitle: 'Класифікація програм для роботи з тривимірною графікою. Тривимірна система координат. Проекції на площину.', notes: 'с. 103-104' },
+      { id: 3, topicId: 1, fullTitle: 'Інструктаж з БЖД. Сцена, об\'єкти та їх елементи. Матеріали. Текстури. Освітлення та камери. Рендеринг.', shortTitle: 'Сцена, об\'єкти та їх елементи. Матеріали. Текстури. Освітлення та камери. Рендеринг.', notes: 'с. 105-106' },
+
+      // Тема 2
+      { id: 4, topicId: 2, fullTitle: 'Інструктаж з БЖД. Інтерфейс середовища. Вікно вигляду.', shortTitle: 'Інтерфейс середовища. Вікно вигляду.', notes: 'с. 107-112' },
+      { id: 5, topicId: 2, fullTitle: 'Інструктаж з БЖД. Навігація в 3D-просторі. Напрямки перегляду.', shortTitle: 'Навігація в 3D-просторі. Напрямки перегляду.', notes: 'с. 112-115' },
+      { id: 6, topicId: 2, fullTitle: 'Інструктаж з БЖД. Об\'єктний режим. Виділення об\'єктів. Переміщення об\'єктів. Обертання об\'єктів, їх масштабування. Створення дублікатів. Створення тривимірних об\'єктів з використанням простих форм.', shortTitle: 'Об\'єктний режим. Виділення, переміщення, обертання, масштабування та дублікати об\'єктів. Прості форми.', notes: 'с. 116-119' },
+
+      // Тема 3
+      { id: 7, topicId: 3, fullTitle: 'Інструктаж з БЖД. Робота з об\'єктами в редакторі тривимірної графіки. Використання модифікаторів для маніпуляції об\'єктами. Редагування об\'єкта: вершини, ребра грані. Інструменти для редагування.', shortTitle: 'Робота з об\'єктами та модифікаторами. Редагування об\'єкта: вершини, ребра, грані. Інструменти.', notes: 'с. 120-122' },
+      { id: 8, topicId: 3, fullTitle: 'Інструктаж з БЖД. Меш-об\'єкти. Об\'єднання меш-об\'єктів', shortTitle: 'Меш-об\'єкти. Об\'єднання меш-об\'єктів', notes: 'с. 123-126' },
+      { id: 9, topicId: 3, fullTitle: 'Інструктаж з БЖД. Видавлювання (Extrude)', shortTitle: 'Видавлювання (Extrude)', notes: 'с. 126-128' },
+      { id: 10, topicId: 3, fullTitle: 'Інструктаж з БЖД. Subdivide – розділення. Фаска (Bevel)', shortTitle: 'Subdivide – розділення. Фаска (Bevel)', notes: 'с. 128-132' },
+      { id: 11, topicId: 3, fullTitle: 'Інструктаж з БЖД. Модифікатори. Булеві операції. Модифікатор Mirror (дзеркало). Згладжування', shortTitle: 'Модифікатори. Булеві операції. Модифікатор Mirror (дзеркало). Згладжування', notes: 'с. 132-139' },
+      { id: 12, topicId: 3, fullTitle: 'Інструктаж з БЖД. Робота з текстом', shortTitle: 'Робота з текстом', notes: 'с. 139-141' },
+      { id: 13, topicId: 3, fullTitle: 'Інструктаж з БЖД. Модифікатор Screw (закручування), Warp. Обертання і обертання з дублюванням. Зв\'язування об\'єктів способом "батько-нащадок"(Parenting). Симетричне моделювання.', shortTitle: 'Модифікатор Screw, Warp. Обертання з дублюванням. Зв\'язування "батько-нащадок" (Parenting). Симетрія.', notes: 'с. 141-143' },
+      { id: 14, topicId: 3, fullTitle: 'Інструктаж з БЖД. Створення моделей на основі сплайнів. Лофтинг (Loft)', shortTitle: 'Створення моделей на основі сплайнів. Лофтинг (Loft)', notes: '' },
+
+      // Тема 4
+      { id: 15, topicId: 4, fullTitle: 'Інструктаж з БЖД. Основні налаштування матеріалів', shortTitle: 'Основні налаштування матеріалів', notes: 'с. 144-145' },
+      { id: 16, topicId: 4, fullTitle: 'Інструктаж з БЖД. Створення тривимірних об\'єктів. Модифікатор Screw (закручування)', shortTitle: 'Створення тривимірних об\'єктів. Модифікатор Screw (закручування)', notes: 'с. 141-142' },
+      { id: 17, topicId: 4, fullTitle: 'Інструктаж з БЖД. Створення тривимірних об\'єктів', shortTitle: 'Створення тривимірних об\'єктів', notes: '' },
+      { id: 18, topicId: 4, fullTitle: 'Інструктаж з БЖД. Створення тривимірних об\'єктів', shortTitle: 'Створення тривимірних об\'єктів', notes: '' },
+      { id: 19, topicId: 4, fullTitle: 'Інструктаж з БЖД. Створення тривимірних об\'єктів. Модифікатор Warp. Шум (Noise).', shortTitle: 'Створення тривимірних об\'єктів. Модифікатор Warp. Шум (Noise).', notes: '' },
+      { id: 20, topicId: 4, fullTitle: 'Інструктаж з БЖД. Основні налаштування текстур. Використання Jpeg зображення в якості текстур.', shortTitle: 'Основні налаштування текстур. Використання Jpeg зображення в якості текстур.', notes: 'с. 145-149' },
+      { id: 21, topicId: 4, fullTitle: 'Інструктаж з БЖД. Створення тривимірних об\'єктів. Інструмент Spin', shortTitle: 'Створення тривимірних об\'єктів. Інструмент Spin', notes: 'с. 143' },
+      { id: 22, topicId: 4, fullTitle: 'Інструктаж з БЖД. Редактор текстурних координат (UV-редактор) і вибір граней. Створення карти модифікування структури', shortTitle: 'Редактор текстурних координат (UV-редактор) і вибір граней. Карта модифікування структури.', notes: 'с. 149-153' },
+      { id: 23, topicId: 4, fullTitle: 'Інструктаж з БЖД. Сцена, освітлення та камери в тривимірній графіці. Освітлення. Типи джерел світла. Опції і налаштування камер. Стеження камери', shortTitle: 'Освітлення та камери. Типи джерел світла. Налаштування камер. Стеження камери.', notes: 'с. 154-157' },
+
+      // Тема 5
+      { id: 24, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація без деформації об\'єктів. Ключові кадри', shortTitle: 'Анімація без деформації об\'єктів. Ключові кадри', notes: 'с. 157-161' },
+      { id: 25, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація з деформацією', shortTitle: 'Анімація з деформацією', notes: 'с. 161-162' },
+      { id: 26, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація вздовж шляху', shortTitle: 'Анімація вздовж шляху', notes: 'с. 162-163' },
+      { id: 27, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація вздовж шляху', shortTitle: 'Анімація вздовж шляху', notes: 'с. 156' },
+      { id: 28, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація з деформацією', shortTitle: 'Анімація з деформацією', notes: '' },
+      { id: 29, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація з деформацією', shortTitle: 'Анімація з деформацією', notes: '' },
+      { id: 30, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація персонажів. Арматурний об\'єкт. "Одягання" скелета (Skinning). Графічний розподіл вагомостей (Weight Painting). Режим пози (Posemode).', shortTitle: 'Анімація персонажів. Арматурний об\'єкт. Skinning. Weight Painting. Режим пози (Posemode).', notes: 'с. 163-167' },
+      { id: 31, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація з деформацією', shortTitle: 'Анімація з деформацією', notes: '' },
+      { id: 32, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація з деформацією', shortTitle: 'Анімація з деформацією', notes: '' },
+      { id: 33, topicId: 5, fullTitle: 'Інструктаж з БЖД. Анімація персонажів', shortTitle: 'Анімація персонажів', notes: 'с. 163-167' },
+
+      // Тема 6
+      { id: 34, topicId: 6, fullTitle: 'Інструктаж з БЖД. Візуалізація. Рендеринг по частинах. Панорамний рендеринг.', shortTitle: 'Візуалізація. Рендеринг по частинах. Панорамний рендеринг.', notes: 'с. 167-173' },
+      { id: 35, topicId: 6, fullTitle: 'Інструктаж з БЖД. Панорамний рендеринг.', shortTitle: 'Панорамний рендеринг.', notes: 'с. 167-173' }
+    ];
+
+    const APP_STATUS_META = {
+      planned: { label: 'Заплановано', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
+      in_progress: { label: 'В розробці', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      ready: { label: 'Готово', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+    };
+
+    const STORAGE_KEY = '3d_modeling_11_ktp_state_v1';
+    const AUTH_KEY = '3d_modeling_11_auth_v1';
+    const ROSTER_KEY = '3d_modeling_11_roster_v1';
+
+    let currentUser = null; // { key, name, className, code }
+    let roster = {}; // { [key]: { key, name, className, code, updatedAt, lessons: { [id]: meta } } }
+    let isTeacherView = false;
+    let teacherViewMode = 'list'; // 'list' | 'matrix'
+    let teacherSearch = '';
+    let teacherAccessFilter = 'all';
+    const ALLOWLIST_KEY = '3d_modeling_11_allowlist_v1';
+    let allowedEmails = [];
+    let fbAllowUnsub = null;
+    let teacherClassFilter = 'all';
+
+    let lessonState = {}; // { [id]: { done: bool, date: string, appStatus: 'planned'|'in_progress'|'ready', teacherNote: string } }
+    let activeTopicId = 'all';
+    let searchQuery = '';
+    let statusFilter = 'all';
+    let viewMode = 'cards'; // 'cards' | 'table'
+    let activeModalLessonId = null;
+
+    function makeStudentKey(name, className, code) {
+      const base = `${(name || '').trim().toLowerCase()}|${(className || '').trim().toLowerCase()}|${(code || '').trim().toLowerCase()}`;
+      return base.replace(/\s+/g, '_');
+    }
+
+    function loadState() {
+      try {
+        const rawRoster = localStorage.getItem(ROSTER_KEY);
+        if (rawRoster) {
+          const parsed = JSON.parse(rawRoster);
+          if (parsed && typeof parsed === 'object') roster = parsed;
+        }
+        const rawAuth = localStorage.getItem(AUTH_KEY);
+        if (rawAuth) {
+          const u = JSON.parse(rawAuth);
+          if (u && u.key && u.name) currentUser = u;
+        }
+        const rawAllow = localStorage.getItem(ALLOWLIST_KEY);
+        if (rawAllow) {
+          const arr = JSON.parse(rawAllow);
+          if (Array.isArray(arr)) allowedEmails = arr;
+        }
+        if (currentUser && roster[currentUser.key] && roster[currentUser.key].lessons) {
+          lessonState = roster[currentUser.key].lessons;
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') lessonState = parsed;
+          }
+        }
+      } catch (e) {
+        lessonState = {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lessonState));
+        if (currentUser) {
+          const prevStatus = (roster[currentUser.key] && roster[currentUser.key].status) || currentUser.accessStatus || 'approved';
+          roster[currentUser.key] = {
+            key: currentUser.key,
+            name: currentUser.name,
+            email: currentUser.email || '',
+            className: currentUser.className,
+            code: currentUser.code || '',
+            status: prevStatus,
+            updatedAt: new Date().toISOString(),
+            lessons: JSON.parse(JSON.stringify(lessonState))
+          };
+        }
+        localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+        if (isCloudUser && fbDb && currentUser && currentUser.uid) {
+          scheduleCloudSync();
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    function scheduleCloudSync() {
+      clearTimeout(fbSaveTimer);
+      fbSaveTimer = setTimeout(() => {
+        if (!isCloudUser || !fbDb || !currentUser || !currentUser.uid) return;
+        if (!currentUser.isTeacher && currentUser.accessStatus !== 'approved') return;
+        fbDb.collection('progress').doc(currentUser.uid).set({
+          uid: currentUser.uid,
+          name: currentUser.name,
+          email: currentUser.email || '',
+          className: currentUser.className || '11 клас',
+          code: currentUser.code || '',
+          photoURL: currentUser.photoURL || '',
+          updatedAt: new Date().toISOString(),
+          lessons: lessonState
+        }, { merge: true }).catch(() => {
+          showToast('Не вдалося синхронізувати з хмарою');
+        });
+      }, 450);
+    }
+
+    const ACCESS_META = {
+      pending: { label: 'Очікує', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      approved: { label: 'Підтверджено', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      rejected: { label: 'Відхилено', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+    };
+
+    function saveAllowlistLocal() {
+      try { localStorage.setItem(ALLOWLIST_KEY, JSON.stringify(allowedEmails)); } catch (e) {}
+    }
+
+    function isEmailPreApproved(email) {
+      if (!email) return false;
+      const e = email.trim().toLowerCase();
+      return allowedEmails.some(a => a && a.toLowerCase() === e);
+    }
+
+    function updateAccessBanner() {
+      const banner = document.getElementById('accessBanner');
+      if (!banner) return;
+      if (!currentUser || currentUser.isTeacher) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const status = currentUser.accessStatus || 'approved';
+      if (status === 'approved') {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const icon = document.getElementById('accessBannerIcon');
+      const title = document.getElementById('accessBannerTitle');
+      const text = document.getElementById('accessBannerText');
+      if (status === 'pending') {
+        banner.className = 'rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+        icon.textContent = '⏳';
+        title.textContent = 'Очікується підтвердження вчителя';
+        text.textContent = 'Ваш запит на приєднання надіслано. Щойно вчитель підтвердить ваш акаунт у «Кабінеті учителя», ваші відмітки почнуть синхронізуватися.';
+      } else {
+        banner.className = 'rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+        icon.textContent = '⛔';
+        title.textContent = 'Доступ до курсу відхилено';
+        text.textContent = 'Учитель відхилив запит для цього акаунта. Якщо це помилка, зверніться до вчителя.';
+      }
+    }
+
+    function renderAllowlist() {
+      const box = document.getElementById('allowlistTags');
+      if (!box) return;
+      if (!allowedEmails.length) {
+        box.innerHTML = '<span class="text-[11px] text-slate-400">Список порожній — усі нові учні очікуватимуть ручного підтвердження.</span>';
+        return;
+      }
+      box.innerHTML = allowedEmails.map(email => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-medium">
+          <span>${escapeHtml(email)}</span>
+          <button type="button" class="remove-allow-btn text-indigo-500 hover:text-rose-600 font-bold leading-none" data-email="${escapeHtml(email)}" title="Видалити зі списку">×</button>
+        </span>`).join('');
+      box.querySelectorAll('.remove-allow-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const email = btn.dataset.email;
+          allowedEmails = allowedEmails.filter(e => e.toLowerCase() !== email.toLowerCase());
+          saveAllowlistLocal();
+          if (fbDb && isCloudUser && currentUser && currentUser.isTeacher) {
+            fbDb.collection('allowed_emails').doc(email.toLowerCase()).delete().catch(() => {});
+          }
+          renderAllowlist();
+          showToast(`Видалено зі списку: ${email}`);
+        });
+      });
+    }
+
+    function setStudentAccessStatus(key, newStatus) {
+      if (!roster[key]) return;
+      roster[key].status = newStatus;
+      roster[key].updatedAt = new Date().toISOString();
+      if (currentUser && currentUser.key === key) {
+        currentUser.accessStatus = newStatus;
+        saveAuth();
+        updateAccessBanner();
+      }
+      saveState();
+      if (fbDb && isCloudUser && currentUser && currentUser.isTeacher) {
+        fbDb.collection('progress').doc(key).set({ status: newStatus }, { merge: true }).catch(() => {
+          showToast('Не вдалося оновити статус у Firebase');
+        });
+      }
+      renderTeacherCabinet();
+      const label = newStatus === 'approved' ? 'підтверджено' : newStatus === 'rejected' ? 'відхилено' : 'повернуто в очікування';
+      showToast(`${roster[key].name}: ${label}`);
+    }
+
+    function isTeacherAccount(user) {
+      if (!user || !user.email) return false;
+      const email = user.email.toLowerCase();
+      return TEACHER_EMAILS.some(t => t && t.toLowerCase() === email);
+    }
+
+    function updateFirebaseStatusBadge() {
+      const badge = document.getElementById('firebaseStatusBadge');
+      if (!badge) return;
+      if (isFirebaseConfigured() && fbAuth) {
+        badge.textContent = 'Хмарний режим Firebase активний';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        badge.textContent = 'Локальний режим (Firebase не підключено)';
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+      }
+    }
+
+    function subscribeTeacherRoster() {
+      if (!fbDb) return;
+      if (fbRosterUnsub) fbRosterUnsub();
+      if (fbAllowUnsub) fbAllowUnsub();
+      fbAllowUnsub = fbDb.collection('allowed_emails').onSnapshot(snap => {
+        const list = [];
+        snap.forEach(doc => list.push(doc.id));
+        allowedEmails = list.sort();
+        saveAllowlistLocal();
+        if (isTeacherView) renderAllowlist();
+      }, () => {});
+      fbRosterUnsub = fbDb.collection('progress').onSnapshot(snap => {
+        const cloudRoster = {};
+        snap.forEach(doc => {
+          const d = doc.data() || {};
+          cloudRoster[doc.id] = {
+            key: doc.id,
+            uid: doc.id,
+            name: d.name || d.email || 'Учень',
+            email: d.email || '',
+            className: d.className || '11 клас',
+            code: d.code || '',
+            status: d.status || 'pending',
+            updatedAt: d.updatedAt || '',
+            lessons: d.lessons || {}
+          };
+        });
+        roster = cloudRoster;
+        if (isTeacherView) renderTeacherCabinet();
+      }, () => {
+        showToast('Немає доступу до бази учнів (перевірте Firestore Rules)');
+      });
+    }
+
+    function initFirebaseIfConfigured() {
+      updateFirebaseStatusBadge();
+      if (!isFirebaseConfigured()) return;
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+        showToast('Firebase SDK не завантажився. Перевірте інтернет.');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        updateFirebaseStatusBadge();
+
+        fbAuth.onAuthStateChanged(async user => {
+          if (!user) {
+            isCloudUser = false;
+            if (fbRosterUnsub) { fbRosterUnsub(); fbRosterUnsub = null; }
+            return;
+          }
+          isCloudUser = true;
+          const teacher = isTeacherAccount(user);
+          let className = teacher ? 'Учитель' : '11 клас';
+          let code = '';
+          let accessStatus = teacher ? 'approved' : 'pending';
+          try {
+            if (!teacher && user.email) {
+              const allowSnap = await fbDb.collection('allowed_emails').doc(user.email.toLowerCase()).get();
+              if (allowSnap.exists) accessStatus = 'approved';
+            }
+            const docSnap = await fbDb.collection('progress').doc(user.uid).get();
+            if (docSnap.exists) {
+              const d = docSnap.data() || {};
+              if (d.className) className = d.className;
+              if (d.code) code = d.code;
+              if (d.status) accessStatus = d.status;
+              if (d.lessons && typeof d.lessons === 'object') lessonState = d.lessons;
+            } else if (!teacher) {
+              await fbDb.collection('progress').doc(user.uid).set({
+                uid: user.uid,
+                name: user.displayName || user.email || 'Учень',
+                email: user.email || '',
+                className,
+                code,
+                status: accessStatus,
+                updatedAt: new Date().toISOString(),
+                lessons: {}
+              });
+            }
+          } catch (e) {}
+
+          currentUser = {
+            key: user.uid,
+            uid: user.uid,
+            name: user.displayName || user.email || 'Користувач',
+            email: user.email || '',
+            className,
+            code,
+            photoURL: user.photoURL || '',
+            isTeacher: teacher,
+            accessStatus
+          };
+          saveAuth();
+          updateAccountUi();
+          renderAll();
+
+          if (teacher) {
+            subscribeTeacherRoster();
+            showToast(`Вітаємо, учителю (${currentUser.email})`);
+          } else {
+            scheduleCloudSync();
+            showToast(`Синхронізовано з Google: ${currentUser.name}`);
+          }
+        });
+      } catch (e) {
+        showToast('Помилка ініціалізації Firebase');
+      }
+    }
+
+    function handleGoogleSignIn() {
+      if (!isFirebaseConfigured()) {
+        setTeacherView(true);
+        showToast('Заповніть FIREBASE_CONFIG у коді сторінки для Google-входу');
+        return;
+      }
+      if (!fbAuth) {
+        initFirebaseIfConfigured();
+      }
+      if (!fbAuth) return;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      fbAuth.signInWithPopup(provider).catch(() => {
+        showToast('Не вдалося увійти через Google. Перевірте налаштування домену в Firebase.');
+      });
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return Promise.resolve(ok);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
+
+    function saveAuth() {
+      try {
+        if (currentUser) localStorage.setItem(AUTH_KEY, JSON.stringify(currentUser));
+        else localStorage.removeItem(AUTH_KEY);
+      } catch (e) {}
+    }
+
+    function getMeta(id) {
+      if (!lessonState[id]) {
+        lessonState[id] = { done: false, date: '', appStatus: id === 1 ? 'ready' : 'planned', teacherNote: '' };
+      }
+      return lessonState[id];
+    }
+
+    function getTopic(topicId) {
+      return TOPICS.find(t => t.id === topicId) || TOPICS[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function updateStats() {
+      const total = LESSONS.length;
+      let done = 0, ready = 0, inProgress = 0, dated = 0;
+      LESSONS.forEach(l => {
+        const m = getMeta(l.id);
+        if (m.done) done++;
+        if (m.appStatus === 'ready') ready++;
+        if (m.appStatus === 'in_progress') inProgress++;
+        if (m.date) dated++;
+      });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('statTotal').textContent = String(total);
+      document.getElementById('statCompleted').textContent = String(done);
+      document.getElementById('statPercent').textContent = pct + '%';
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('statAppsReady').textContent = String(ready);
+      document.getElementById('statAppsInProgress').textContent = String(inProgress);
+      document.getElementById('statDated').textContent = String(dated);
+    }
+
+    function renderTopicChips() {
+      const container = document.getElementById('topicChips');
+      const allCount = LESSONS.length;
+      let html = `
+        <button type="button" data-topic="all"
+          class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+            activeTopicId === 'all'
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">
+          Всі теми <span class="opacity-70 ml-1">${allCount}</span>
+        </button>`;
+      TOPICS.forEach(t => {
+        const count = LESSONS.filter(l => l.topicId === t.id).length;
+        const isActive = activeTopicId === t.id;
+        html += `
+          <button type="button" data-topic="${t.id}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }">
+            <span class="w-2 h-2 rounded-full ${t.dot}"></span>
+            <span>${escapeHtml(t.short)}</span>
+            <span class="opacity-70">${count}</span>
+          </button>`;
+      });
+      container.innerHTML = html;
+      container.querySelectorAll('button[data-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.topic;
+          activeTopicId = val === 'all' ? 'all' : Number(val);
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredLessons() {
+      const q = searchQuery.trim().toLowerCase();
+      return LESSONS.filter(l => {
+        if (activeTopicId !== 'all' && l.topicId !== activeTopicId) return false;
+        const m = getMeta(l.id);
+        if (statusFilter === 'done' && !m.done) return false;
+        if (statusFilter === 'todo' && m.done) return false;
+        if (statusFilter === 'ready' && m.appStatus !== 'ready') return false;
+        if (statusFilter === 'in_progress' && m.appStatus !== 'in_progress') return false;
+        if (q) {
+          const topic = getTopic(l.topicId);
+          const hay = `${l.id} урок ${l.fullTitle} ${l.notes} ${topic.name} ${m.date} ${m.teacherNote}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCards(filtered) {
+      const container = document.getElementById('cardsContainer');
+      const grouped = TOPICS
+        .map(t => ({ topic: t, items: filtered.filter(l => l.topicId === t.id) }))
+        .filter(g => g.items.length > 0);
+
+      container.innerHTML = grouped.map(({ topic, items }) => {
+        const doneInTopic = items.filter(l => getMeta(l.id).done).length;
+        const cardsHtml = items.map(l => {
+          const m = getMeta(l.id);
+          const appMeta = APP_STATUS_META[m.appStatus] || APP_STATUS_META.planned;
+          return `
+            <article class="lesson-card bg-white rounded-2xl border ${m.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/90'} p-4 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="inline-flex items-center justify-center min-w-[2.25rem] h-7 px-2 rounded-lg text-xs font-bold ${m.done ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'} tabular-nums">
+                    № ${l.id}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600" title="Урок включає інструктаж з безпеки життєдіяльності">
+                    БЖД
+                  </span>
+                  ${l.notes ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700">${escapeHtml(l.notes)}</span>` : ''}
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer shrink-0" title="Відмітити як пройдений">
+                  <input type="checkbox" class="card-done-toggle w-4 h-4 rounded accent-emerald-600" data-id="${l.id}" ${m.done ? 'checked' : ''} />
+                </label>
+              </div>
+
+              <button type="button" class="open-lesson-btn text-left group flex-1" data-id="${l.id}">
+                <h3 class="text-sm font-semibold text-slate-900 group-hover:text-indigo-700 leading-snug transition">
+                  ${escapeHtml(l.shortTitle)}
+                </h3>
+              </button>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${appMeta.cls}">
+                  ${appMeta.label}
+                </span>
+                <div class="flex items-center gap-2">
+                  ${m.date ? `<span class="text-[11px] text-slate-500 tabular-nums">${escapeHtml(m.date)}</span>` : ''}
+                  ${l.id === 1 ? `<button type="button" class="open-l1-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
+                  <button type="button" class="open-lesson-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition" data-id="${l.id}">
+                    Деталі →
+                  </button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3 rounded-2xl border ${topic.border} ${topic.headerBg}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full shrink-0 ${topic.dot}"></span>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(topic.name)}</h2>
+              </div>
+              <span class="text-xs font-semibold text-slate-600 tabular-nums shrink-0">
+                ${items.length} ур. · пройдено ${doneInTopic}/${items.length}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${cardsHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      container.querySelectorAll('.open-l1-app-btn').forEach(btn => {
+        btn.addEventListener('click', () => openLesson1View());
+      });
+      container.querySelectorAll('.open-lesson-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(Number(btn.dataset.id)));
+      });
+      container.querySelectorAll('.card-done-toggle').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = Number(cb.dataset.id);
+          getMeta(id).done = cb.checked;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderTable(filtered) {
+      const tbody = document.getElementById('tableBody');
+      let lastTopicId = null;
+      let rowsHtml = '';
+
+      filtered.forEach(l => {
+        if (l.topicId !== lastTopicId) {
+          lastTopicId = l.topicId;
+          const topic = getTopic(l.topicId);
+          rowsHtml += `
+            <tr class="${topic.headerBg}">
+              <td colspan="6" class="py-2.5 px-4 text-xs font-bold text-slate-900 border-y ${topic.border}">
+                <span class="inline-block w-2 h-2 rounded-full ${topic.dot} mr-2 align-middle"></span>
+                ${escapeHtml(topic.name)}
+              </td>
+            </tr>`;
+        }
+        const m = getMeta(l.id);
+        rowsHtml += `
+          <tr class="hover:bg-slate-50/80 transition ${m.done ? 'bg-emerald-50/25' : ''}">
+            <td class="py-3 px-3 text-center font-bold text-slate-900 tabular-nums align-top">${l.id}</td>
+            <td class="py-2.5 px-3 align-top">
+              <input type="date" class="table-date-input w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none" data-id="${l.id}" value="${escapeHtml(m.date)}" />
+            </td>
+            <td class="py-3 px-4 align-top">
+              <button type="button" class="open-lesson-btn text-left text-sm text-slate-800 hover:text-indigo-700 leading-snug" data-id="${l.id}">
+                ${escapeHtml(l.fullTitle)}
+              </button>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600 align-top whitespace-nowrap">${escapeHtml(l.notes) || '—'}</td>
+            <td class="py-2.5 px-3 align-top no-print">
+              <select class="table-status-select w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 bg-white focus:border-indigo-500 outline-none" data-id="${l.id}">
+                <option value="planned" ${m.appStatus === 'planned' ? 'selected' : ''}>Заплановано</option>
+                <option value="in_progress" ${m.appStatus === 'in_progress' ? 'selected' : ''}>В розробці</option>
+                <option value="ready" ${m.appStatus === 'ready' ? 'selected' : ''}>Готово</option>
+              </select>
+            </td>
+            <td class="py-3 px-3 text-center align-top no-print">
+              <input type="checkbox" class="table-done-toggle w-4 h-4 rounded accent-emerald-600 cursor-pointer" data-id="${l.id}" ${m.done ? 'checked' : ''} />
+            </td>
+          </tr>`;
+      });
+
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll('.open-lesson-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(Number(btn.dataset.id)));
+      });
+      tbody.querySelectorAll('.table-done-toggle').forEach(cb => {
+        cb.addEventListener('change', () => {
+          getMeta(Number(cb.dataset.id)).done = cb.checked;
+          saveState();
+          renderAll();
+        });
+      });
+      tbody.querySelectorAll('.table-date-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          getMeta(Number(inp.dataset.id)).date = inp.value;
+          saveState();
+          updateStats();
+        });
+      });
+      tbody.querySelectorAll('.table-status-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          getMeta(Number(sel.dataset.id)).appStatus = sel.value;
+          saveState();
+          updateStats();
+        });
+      });
+    }
+
+    function renderAll() {
+      updateStats();
+      renderTopicChips();
+      const filtered = getFilteredLessons();
+
+      document.getElementById('resultsCount').textContent = `Показано ${filtered.length} із ${LESSONS.length} уроків`;
+      const hasFilters = activeTopicId !== 'all' || searchQuery.trim() !== '' || statusFilter !== 'all';
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilters);
+
+      const cardsEl = document.getElementById('cardsContainer');
+      const tableEl = document.getElementById('tableContainer');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        cardsEl.classList.add('hidden');
+        tableEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        if (viewMode === 'cards') {
+          cardsEl.classList.remove('hidden');
+          tableEl.classList.add('hidden');
+          renderCards(filtered);
+        } else {
+          cardsEl.classList.add('hidden');
+          tableEl.classList.remove('hidden');
+          renderTable(filtered);
+        }
+      }
+
+      // Always keep table synced for clean printing
+      if (viewMode === 'cards' && filtered.length > 0) {
+        renderTable(filtered);
+      }
+
+      const cardsBtn = document.getElementById('viewCardsBtn');
+      const tableBtn = document.getElementById('viewTableBtn');
+      if (viewMode === 'cards') {
+        cardsBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+        tableBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        tableBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+        cardsBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function openModal(lessonId) {
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      if (!lesson) return;
+      activeModalLessonId = lessonId;
+      const topic = getTopic(lesson.topicId);
+      const m = getMeta(lessonId);
+
+      document.getElementById('modalNumberBadge').textContent = `Урок № ${lesson.id}`;
+      const topicBadge = document.getElementById('modalTopicBadge');
+      topicBadge.textContent = topic.name;
+      topicBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-semibold ${topic.badge}`;
+
+      const pageBadge = document.getElementById('modalPageBadge');
+      if (lesson.notes) {
+        pageBadge.textContent = `Підручник: ${lesson.notes}`;
+        pageBadge.classList.remove('hidden');
+      } else {
+        pageBadge.classList.add('hidden');
+      }
+
+      document.getElementById('modalTitle').textContent = lesson.shortTitle;
+      document.getElementById('modalFullText').textContent = lesson.fullTitle;
+      document.getElementById('modalDateInput').value = m.date;
+      document.getElementById('modalAppStatus').value = m.appStatus;
+      document.getElementById('modalDoneCheck').checked = m.done;
+      document.getElementById('modalNotesInput').value = m.teacherNote;
+
+      document.getElementById('modalPrevBtn').disabled = lessonId <= 1;
+      document.getElementById('modalNextBtn').disabled = lessonId >= LESSONS.length;
+
+      const modal = document.getElementById('lessonModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('lessonModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeModalLessonId = null;
+    }
+
+    function resetFilters() {
+      activeTopicId = 'all';
+      searchQuery = '';
+      statusFilter = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = 'all';
+      renderAll();
+    }
+
+    function exportProgressJson() {
+      const payload = {
+        course: 'Тривимірне моделювання (11 клас, 35 год.)',
+        exportedAt: new Date().toISOString(),
+        student: currentUser ? {
+          name: currentUser.name,
+          className: currentUser.className,
+          code: currentUser.code || ''
+        } : null,
+        lessons: LESSONS.map(l => ({
+          id: l.id,
+          topic: getTopic(l.topicId).name,
+          title: l.fullTitle,
+          pages: l.notes,
+          ...getMeta(l.id)
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '3d_modeling_11_ktp_progress.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Файл JSON із прогресом завантажено');
+    }
+
+    function updateAccountUi() {
+      const dot = document.getElementById('accountDot');
+      const label = document.getElementById('accountLabel');
+      const openBtn = document.getElementById('openAuthBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (currentUser) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        const codePart = currentUser.code ? ` · ${currentUser.code}` : '';
+        const roleTitle = currentUser.isTeacher ? 'Учитель' : 'Учень';
+        label.textContent = `${roleTitle}: ${currentUser.name} (${currentUser.className}${codePart})`;
+        openBtn.textContent = 'Змінити учня';
+        logoutBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Локальний режим (без входу)';
+        openBtn.textContent = 'Увійти як учень';
+        logoutBtn.classList.add('hidden');
+      }
+      updateAccessBanner();
+    }
+
+    function openAuthModal(prefillEmpty = false) {
+      document.getElementById('authNameInput').value = (!prefillEmpty && currentUser) ? currentUser.name : '';
+      document.getElementById('authClassInput').value = (!prefillEmpty && currentUser) ? currentUser.className : '';
+      document.getElementById('authCodeInput').value = (!prefillEmpty && currentUser) ? (currentUser.code || '') : '';
+      const m = document.getElementById('authModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => document.getElementById('authNameInput').focus(), 40);
+    }
+
+    function closeAuthModal() {
+      const m = document.getElementById('authModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setTeacherView(show) {
+      isTeacherView = show;
+      document.getElementById('studentView').classList.toggle('hidden', show);
+      document.getElementById('teacherView').classList.toggle('hidden', !show);
+      const l1 = document.getElementById('lesson1View');
+      if (l1) l1.classList.add('hidden');
+      document.getElementById('toggleTeacherViewLabel').textContent = show ? 'До списку уроків' : 'Кабінет учителя';
+      if (show) renderTeacherCabinet();
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getStudentDoneCount(studentObj) {
+      const map = (studentObj && studentObj.lessons) ? studentObj.lessons : {};
+      return LESSONS.reduce((acc, l) => acc + ((map[l.id] && map[l.id].done) ? 1 : 0), 0);
+    }
+
+    function renderTeacherCabinet() {
+      const allStudents = Object.values(roster).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+
+      // Populate class filter
+      const classSelect = document.getElementById('tClassFilter');
+      const classes = Array.from(new Set(allStudents.map(s => s.className).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'uk'));
+      const prevClass = teacherClassFilter;
+      classSelect.innerHTML = '<option value="all">Всі класи</option>' + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      classSelect.value = classes.includes(prevClass) ? prevClass : 'all';
+      teacherClassFilter = classSelect.value;
+
+      // KPIs across all students
+      const totalStudents = allStudents.length;
+      const totalDoneAll = allStudents.reduce((acc, s) => acc + getStudentDoneCount(s), 0);
+      const maxDone = allStudents.reduce((acc, s) => Math.max(acc, getStudentDoneCount(s)), 0);
+      const avgPct = totalStudents ? Math.round((totalDoneAll / (totalStudents * LESSONS.length)) * 100) : 0;
+
+      document.getElementById('tStatStudents').textContent = String(totalStudents);
+      document.getElementById('tStatAvg').textContent = avgPct + '%';
+      document.getElementById('tStatMax').textContent = `${maxDone} / ${LESSONS.length}`;
+      const pendingCount = allStudents.filter(s => (s.status || 'approved') === 'pending').length;
+      document.getElementById('tStatTotalDone').textContent = String(totalDoneAll);
+      document.getElementById('tStatPending').textContent = String(pendingCount);
+      renderAllowlist();
+
+      // Filter students
+      const q = teacherSearch.trim().toLowerCase();
+      const filtered = allStudents.filter(s => {
+        if (teacherClassFilter !== 'all' && s.className !== teacherClassFilter) return false;
+        const stStatus = s.status || 'approved';
+        if (teacherAccessFilter !== 'all' && stStatus !== teacherAccessFilter) return false;
+        if (q) {
+          const hay = `${s.name} ${s.className} ${s.code || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listWrap = document.getElementById('teacherListWrap');
+      const matrixWrap = document.getElementById('teacherMatrixWrap');
+      const emptyEl = document.getElementById('teacherEmptyState');
+
+      const listBtn = document.getElementById('tViewListBtn');
+      const matrixBtn = document.getElementById('tViewMatrixBtn');
+      if (teacherViewMode === 'list') {
+        listBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+        matrixBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        matrixBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+        listBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      }
+
+      if (filtered.length === 0) {
+        listWrap.classList.add('hidden');
+        matrixWrap.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (teacherViewMode === 'list') {
+        listWrap.classList.remove('hidden');
+        matrixWrap.classList.add('hidden');
+        const tbody = document.getElementById('teacherTableBody');
+        tbody.innerHTML = filtered.map(s => {
+          const done = getStudentDoneCount(s);
+          const pct = Math.round((done / LESSONS.length) * 100);
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(s.name)}</div>
+                ${s.code ? `<div class="text-[11px] text-slate-500">Код: ${escapeHtml(s.code)}</div>` : ''}
+              </td>
+              <td class="py-3.5 px-3 text-slate-700 font-medium">${escapeHtml(s.className)}</td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-800 tabular-nums">${done} / ${LESSONS.length}</span>
+                  <span class="text-slate-500 tabular-nums">${pct}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                  <div class="h-2 rounded-full ${pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-indigo-500' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+                </div>
+              </td>
+              <td class="py-3.5 px-3">
+                ${(() => {
+                  const st = s.status || 'approved';
+                  const am = ACCESS_META[st] || ACCESS_META.approved;
+                  return `<span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${am.cls}">${am.label}</span>`;
+                })()}
+              </td>
+              <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                ${(s.status || 'approved') !== 'approved' ? `<button type="button" class="t-approve-student px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold transition" data-key="${escapeHtml(s.key)}">Прийняти</button>` : ''}
+                ${(s.status || 'approved') !== 'rejected' ? `<button type="button" class="t-reject-student px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-semibold transition" data-key="${escapeHtml(s.key)}">Відхилити</button>` : ''}
+                <button type="button" class="t-open-detail px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition" data-key="${escapeHtml(s.key)}">
+                  Деталі
+                </button>
+                <button type="button" class="t-delete-student px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition" data-key="${escapeHtml(s.key)}" title="Видалити">
+                  ×
+                </button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('.t-approve-student').forEach(btn => {
+          btn.addEventListener('click', () => setStudentAccessStatus(btn.dataset.key, 'approved'));
+        });
+        tbody.querySelectorAll('.t-reject-student').forEach(btn => {
+          btn.addEventListener('click', () => setStudentAccessStatus(btn.dataset.key, 'rejected'));
+        });
+        tbody.querySelectorAll('.t-open-detail').forEach(btn => {
+          btn.addEventListener('click', () => openStudentDetailModal(btn.dataset.key));
+        });
+        tbody.querySelectorAll('.t-delete-student').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.key;
+            if (!roster[key]) return;
+            const removedName = roster[key].name;
+            delete roster[key];
+            if (currentUser && currentUser.key === key) {
+              currentUser = null;
+              saveAuth();
+              updateAccountUi();
+            }
+            saveState();
+            renderTeacherCabinet();
+            showToast(`Видалено запис: ${removedName}`);
+          });
+        });
+      } else {
+        listWrap.classList.add('hidden');
+        matrixWrap.classList.remove('hidden');
+        document.getElementById('teacherMatrixHead').innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3 sticky left-0 bg-slate-50 z-10 min-w-[160px] border-r border-slate-200">Учень</th>
+            <th class="py-2.5 px-2 text-center border-r border-slate-200">Пройд.</th>
+            ${LESSONS.map(l => `<th class="py-2 px-1 text-center font-semibold text-[10px] min-w-[26px]" title="${escapeHtml(l.fullTitle)}">${l.id}</th>`).join('')}
+          </tr>`;
+        document.getElementById('teacherMatrixBody').innerHTML = filtered.map(s => {
+          const map = s.lessons || {};
+          const done = getStudentDoneCount(s);
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2 px-3 sticky left-0 bg-white z-10 border-r border-slate-200 font-medium text-slate-900 whitespace-nowrap">
+                ${escapeHtml(s.name)} <span class="text-slate-400">(${escapeHtml(s.className)})</span>
+              </td>
+              <td class="py-2 px-2 text-center font-bold tabular-nums border-r border-slate-200 text-slate-700">${done}</td>
+              ${LESSONS.map(l => {
+                const isDone = !!(map[l.id] && map[l.id].done);
+                return `<td class="py-2 px-1 text-center" title="Урок ${l.id}: ${escapeHtml(l.shortTitle)}">
+                  <span class="inline-block w-4 h-4 rounded-sm ${isDone ? 'bg-emerald-500' : 'bg-slate-100 border border-slate-200'}"></span>
+                </td>`;
+              }).join('')}
+            </tr>`;
+        }).join('');
+      }
+    }
+
+    function openStudentDetailModal(key) {
+      const s = roster[key];
+      if (!s) return;
+      const done = getStudentDoneCount(s);
+      document.getElementById('sdModalTitle').textContent = `${s.name} (${s.className})`;
+      document.getElementById('sdModalSub').textContent = `Пройдено ${done} із ${LESSONS.length} уроків · Оновлено: ${formatShortDate(s.updatedAt)}`;
+      const map = s.lessons || {};
+      document.getElementById('sdLessonsGrid').innerHTML = LESSONS.map(l => {
+        const meta = map[l.id] || {};
+        const isDone = !!meta.done;
+        return `
+          <div class="p-3 rounded-xl border ${isDone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} text-xs">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-bold ${isDone ? 'text-emerald-700' : 'text-slate-700'}">Урок № ${l.id}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                ${isDone ? 'Пройдено' : 'Не пройдено'}
+              </span>
+            </div>
+            <div class="text-slate-700 leading-snug">${escapeHtml(l.shortTitle)}</div>
+            ${meta.date ? `<div class="text-[11px] text-slate-500 mt-1">Дата: ${escapeHtml(meta.date)}</div>` : ''}
+            ${meta.teacherNote ? `<div class="text-[11px] text-indigo-700 mt-1">Нотатка: ${escapeHtml(meta.teacherNote)}</div>` : ''}
+          </div>`;
+      }).join('');
+      const modal = document.getElementById('studentDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentDetailModal() {
+      const modal = document.getElementById('studentDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportClassCsv() {
+      const students = Object.values(roster).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+      if (students.length === 0) {
+        showToast('Немає даних учнів для експорту');
+        return;
+      }
+      const header = ['Учень', 'Клас', 'Код', 'Пройдено', 'Відсоток', 'Оновлено', ...LESSONS.map(l => `Урок ${l.id}`)];
+      const csvCell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const rows = [header.map(csvCell).join(';')];
+      students.forEach(s => {
+        const map = s.lessons || {};
+        const done = getStudentDoneCount(s);
+        const pct = Math.round((done / LESSONS.length) * 100) + '%';
+        rows.push([
+          s.name, s.className, s.code || '', done, pct, formatShortDate(s.updatedAt),
+          ...LESSONS.map(l => (map[l.id] && map[l.id].done) ? '1' : '0')
+        ].map(csvCell).join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '3d_modeling_11_class_progress.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Зведену таблицю CSV завантажено');
+    }
+
+    async function handleImportStudentFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      let imported = 0;
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.lessons)) continue;
+          const st = data.student || {};
+          const fallbackName = file.name.replace(/\.json$/i, '').replace(/[_-]+/g, ' ').trim();
+          const name = (st.name || fallbackName || 'Учень').trim();
+          const className = (st.className || '11 клас').trim();
+          const code = (st.code || '').trim();
+          const key = makeStudentKey(name, className, code);
+          const lessonsMap = {};
+          data.lessons.forEach(item => {
+            if (item && typeof item.id === 'number') {
+              lessonsMap[item.id] = {
+                done: !!item.done,
+                date: item.date || '',
+                appStatus: item.appStatus || 'planned',
+                teacherNote: item.teacherNote || ''
+              };
+            }
+          });
+          roster[key] = {
+            key, name, className, code,
+            updatedAt: data.exportedAt || new Date().toISOString(),
+            lessons: lessonsMap
+          };
+          imported++;
+        } catch (e) {
+          // skip invalid file
+        }
+      }
+      saveState();
+      renderTeacherCabinet();
+      showToast(imported > 0 ? `Імпортовано звітів: ${imported}` : 'Не вдалося розпізнати жоден JSON-звіт');
+    }
+
+    // =========================================================================
+    // ІНТЕРАКТИВНИЙ УРОК №1: 3D-ЛАБОРАТОРІЯ ТА МІНІ-ТЕСТ
+    // =========================================================================
+    const L1_SHAPES = {
+      cube: {
+        verts: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+        faces: [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]]
+      },
+      pyramid: {
+        verts: [[-1,0.9,-1],[1,0.9,-1],[1,0.9,1],[-1,0.9,1],[0,-1.2,0]],
+        edges: [[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],
+        faces: [[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]]
+      },
+      octahedron: {
+        verts: [[0,-1.3,0],[1.15,0,0],[0,0,1.15],[-1.15,0,0],[0,0,-1.15],[0,1.3,0]],
+        edges: [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]],
+        faces: [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]]
+      }
+    };
+
+    const L1_QUIZ = [
+      { q: 'Скільки координатних осей використовується у тривимірній графіці?', opts: ['2 осі (X, Y)', '3 осі (X, Y, Z)', '4 осі (X, Y, Z, W)'], ans: 1 },
+      { q: 'Як називається точка в тривимірному просторі, яка задає форму 3D-моделі?', opts: ['Грань (Face)', 'Текстура', 'Вершина (Vertex)'], ans: 2 },
+      { q: 'Який елемент сітки утворюється між двома з’єднаними вершинами?', opts: ['Ребро (Edge)', 'Камера', 'Матеріал'], ans: 0 },
+      { q: 'Скільки вершин, ребер і граней має звичайний куб?', opts: ['6 вершин, 12 ребер, 8 граней', '8 вершин, 12 ребер, 6 граней', '8 вершин, 8 ребер, 6 граней'], ans: 1 },
+      { q: 'Яке значення має вираз V − E + F за формулою Ейлера для опуклого багатогранника?', opts: ['0', '1', '2'], ans: 2 },
+      { q: 'Яка додаткова вісь з’являється у 3D-просторі порівняно з 2D?', opts: ['Вісь X (ширина)', 'Вісь Z (глибина)', 'Вісь R (колір)'], ans: 1 },
+      { q: 'Як називається процес прорахунку фінального зображення або відео з 3D-сцени?', opts: ['Скульптування', 'Рендеринг', 'Моделювання'], ans: 1 },
+      { q: 'Який вид 3D-моделювання будує об’єкт із вершин, ребер і полігонів?', opts: ['Полігональне (Mesh)', 'Воксельне', 'Сплайнове (NURBS)'], ans: 0 },
+      { q: 'Який вид моделювання використовує об’ємні кубики, схожі на блоки у Minecraft?', opts: ['Полігональне', 'Воксельне', 'Текстурне'], ans: 1 },
+      { q: 'Скільки вершин має чотирикутна піраміда?', opts: ['4', '5', '6'], ans: 1 },
+      { q: 'Який етап створення 3D-сцени зазвичай іде одразу після моделювання геометрії?', opts: ['Налаштування матеріалів і текстур', 'Експорт у JPEG', 'Запис звуку'], ans: 0 },
+      { q: 'Скільки граней має правильний октаедр?', opts: ['6', '8', '12'], ans: 1 }
+    ];
+
+    let l1ShapeKey = 'cube';
+    let l1Solid = true;
+    let l1AutoRotate = true;
+    let l1RotX = -0.42;
+    let l1RotY = 0.65;
+    let l1Dragging = false;
+    let l1LastX = 0;
+    let l1LastY = 0;
+    let l1RafId = null;
+    let l1Answers = {};
+
+    function switchL1Tab(tabKey) {
+      const map = {
+        theory: 'l1PanelTheory',
+        interactive: 'l1PanelInteractive',
+        practice: 'l1PanelPractice',
+        homework: 'l1PanelHomework',
+        reflection: 'l1PanelReflection'
+      };
+      document.querySelectorAll('.l1-tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(map[tabKey] || 'l1PanelTheory');
+      if (activePanel) activePanel.classList.remove('hidden');
+      document.querySelectorAll('.l1-tab-btn').forEach(btn => {
+        const isAct = btn.dataset.l1tab === tabKey;
+        btn.className = isAct
+          ? 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
+          : 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+      if (tabKey === 'interactive') startL1Loop();
+      else stopL1Loop();
+    }
+
+    function loadL1ExtraState() {
+      const m = getMeta(1);
+      const pn = document.getElementById('l1PracticeNote');
+      if (pn) pn.value = m.practiceNote || '';
+      const hw = m.hw || {};
+      if (document.getElementById('hwReadCheck')) document.getElementById('hwReadCheck').checked = !!hw.read;
+      if (document.getElementById('hwQuizCheck')) document.getElementById('hwQuizCheck').checked = !!hw.quiz;
+      if (document.getElementById('hwPracticeCheck')) document.getElementById('hwPracticeCheck').checked = !!hw.practice;
+      const ref = m.reflection || {};
+      if (document.getElementById('l1RefBest')) document.getElementById('l1RefBest').value = ref.best || '';
+      if (document.getElementById('l1RefHard')) document.getElementById('l1RefHard').value = ref.hard || '';
+      document.querySelectorAll('.l1-rate-btn').forEach(btn => {
+        const active = Number(btn.dataset.rate) === Number(ref.rate || 0);
+        btn.className = active
+          ? 'l1-rate-btn px-3.5 py-2 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-800 text-xs font-bold transition'
+          : 'l1-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition';
+      });
+    }
+
+    function openLesson1View() {
+      isTeacherView = false;
+      document.getElementById('studentView').classList.add('hidden');
+      document.getElementById('teacherView').classList.add('hidden');
+      document.getElementById('lesson1View').classList.remove('hidden');
+      document.getElementById('toggleTeacherViewLabel').textContent = 'Кабінет учителя';
+      updateL1Topology();
+      renderL1Quiz();
+      loadL1ExtraState();
+      switchL1Tab('theory');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLesson1View() {
+      stopL1Loop();
+      document.getElementById('lesson1View').classList.add('hidden');
+      document.getElementById('studentView').classList.remove('hidden');
+      renderAll();
+    }
+
+    function updateL1Topology() {
+      const s = L1_SHAPES[l1ShapeKey];
+      const V = s.verts.length;
+      const E = s.edges.length;
+      const F = s.faces.length;
+      document.getElementById('l1VertCount').textContent = String(V);
+      document.getElementById('l1EdgeCount').textContent = String(E);
+      document.getElementById('l1FaceCount').textContent = String(F);
+      document.getElementById('l1EulerCheck').textContent = `Ейлер: ${V} − ${E} + ${F} = ${V - E + F} ✓`;
+    }
+
+    function drawL1Scene() {
+      const canvas = document.getElementById('l1Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const s = L1_SHAPES[l1ShapeKey];
+      const cosX = Math.cos(l1RotX), sinX = Math.sin(l1RotX);
+      const cosY = Math.cos(l1RotY), sinY = Math.sin(l1RotY);
+      const scale = Math.min(w, h) * 0.32;
+
+      const proj = s.verts.map(([x, y, z]) => {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const persp = 4.2 / (4.2 - z2);
+        return { x: w / 2 + x1 * scale * persp, y: h / 2 + y2 * scale * persp, z: z2 };
+      });
+
+      if (l1Solid) {
+        const sortedFaces = s.faces.map(f => ({
+          f,
+          z: f.reduce((acc, idx) => acc + proj[idx].z, 0) / f.length
+        })).sort((a, b) => a.z - b.z);
+
+        sortedFaces.forEach(({ f, z }) => {
+          ctx.beginPath();
+          f.forEach((idx, i) => {
+            if (i === 0) ctx.moveTo(proj[idx].x, proj[idx].y);
+            else ctx.lineTo(proj[idx].x, proj[idx].y);
+          });
+          ctx.closePath();
+          const alpha = Math.max(0.14, Math.min(0.45, 0.28 + z * 0.12));
+          ctx.fillStyle = `rgba(99, 102, 241, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        });
+      }
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      s.edges.forEach(([a, b]) => {
+        ctx.beginPath();
+        ctx.moveTo(proj[a].x, proj[a].y);
+        ctx.lineTo(proj[b].x, proj[b].y);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#e0f2fe';
+      proj.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function startL1Loop() {
+      stopL1Loop();
+      const tick = () => {
+        if (document.getElementById('lesson1View').classList.contains('hidden')) {
+          stopL1Loop();
+          return;
+        }
+        if (l1AutoRotate && !l1Dragging) l1RotY += 0.009;
+        drawL1Scene();
+        l1RafId = requestAnimationFrame(tick);
+      };
+      l1RafId = requestAnimationFrame(tick);
+    }
+
+    function stopL1Loop() {
+      if (l1RafId !== null) {
+        cancelAnimationFrame(l1RafId);
+        l1RafId = null;
+      }
+    }
+
+    function renderL1Quiz() {
+      const box = document.getElementById('l1QuizContainer');
+      const m = getMeta(1);
+      if (m.quizScore !== undefined) {
+        const badge = document.getElementById('l1QuizScoreBadge');
+        badge.textContent = `Тест: ${m.quizScore}/${L1_QUIZ.length}`;
+        badge.classList.remove('hidden');
+      }
+      box.innerHTML = L1_QUIZ.map((item, qi) => {
+        const chosen = l1Answers[qi];
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+            <div class="text-xs sm:text-sm font-semibold text-slate-900">${qi + 1}. ${escapeHtml(item.q)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${item.opts.map((opt, oi) => {
+                let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400';
+                if (chosen !== undefined) {
+                  if (oi === item.ans) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                  else if (oi === chosen) cls = 'bg-rose-50 border-rose-300 text-rose-800';
+                  else cls = 'bg-white border-slate-200 text-slate-400';
+                }
+                return `<button type="button" class="l1-opt-btn text-left px-3 py-2 rounded-lg border text-xs transition ${cls}" data-q="${qi}" data-o="${oi}">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('.l1-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q);
+          const oi = Number(btn.dataset.o);
+          l1Answers[qi] = oi;
+          const answered = Object.keys(l1Answers).length;
+          const correct = L1_QUIZ.reduce((acc, q, i) => acc + (l1Answers[i] === q.ans ? 1 : 0), 0);
+          document.getElementById('l1QuizResult').textContent = `Відповідей: ${answered}/${L1_QUIZ.length} · Правильних: ${correct}/${L1_QUIZ.length}`;
+          if (answered === L1_QUIZ.length) {
+            getMeta(1).quizScore = correct;
+            saveState();
+            const badge = document.getElementById('l1QuizScoreBadge');
+            badge.textContent = `Тест: ${correct}/${L1_QUIZ.length}`;
+            badge.classList.remove('hidden');
+            showToast(`Тест завершено! Результат: ${correct}/${L1_QUIZ.length}`);
+          }
+          renderL1Quiz();
+        });
+      });
+    }
+
+    // Event Bindings
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateAccountUi();
+      renderAll();
+
+      // Account & Teacher Cabinet listeners
+      document.getElementById('openAuthBtn').addEventListener('click', () => openAuthModal(false));
+      document.getElementById('addStudentQuickBtn').addEventListener('click', () => openAuthModal(true));
+      document.getElementById('authCloseBtn').addEventListener('click', closeAuthModal);
+      document.getElementById('authCancelBtn').addEventListener('click', closeAuthModal);
+      document.getElementById('authModal').addEventListener('click', e => {
+        if (e.target.id === 'authModal') closeAuthModal();
+      });
+
+      document.getElementById('authForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('authNameInput').value.trim();
+        const className = document.getElementById('authClassInput').value.trim();
+        const code = document.getElementById('authCodeInput').value.trim();
+        if (!name || !className) return;
+        const key = makeStudentKey(name, className, code);
+        currentUser = { key, name, className, code };
+        if (roster[key] && roster[key].lessons) {
+          lessonState = JSON.parse(JSON.stringify(roster[key].lessons));
+        } else {
+          lessonState = {};
+        }
+        saveAuth();
+        saveState();
+        updateAccountUi();
+        renderAll();
+        if (isTeacherView) renderTeacherCabinet();
+        closeAuthModal();
+        showToast(`Ви увійшли як ${name} (${className})`);
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (isCloudUser && fbAuth) {
+          try { await fbAuth.signOut(); } catch (e) {}
+        }
+        if (fbRosterUnsub) { fbRosterUnsub(); fbRosterUnsub = null; }
+        isCloudUser = false;
+        currentUser = null;
+        lessonState = {};
+        saveAuth();
+        updateAccountUi();
+        renderAll();
+        showToast('Ви вийшли з облікового запису');
+      });
+
+      document.getElementById('googleSignInBtn').addEventListener('click', handleGoogleSignIn);
+
+      const copyRulesBtn = document.getElementById('copyRulesBtn');
+      if (copyRulesBtn) {
+        copyRulesBtn.addEventListener('click', async () => {
+          const codeEl = document.getElementById('firestoreRulesCode');
+          const ok = await copyTextFallback(codeEl ? codeEl.textContent : '');
+          showToast(ok ? 'Правила Firestore скопійовано' : 'Не вдалося скопіювати');
+        });
+      }
+
+      // Initialize Firebase after deferred SDK scripts finish loading
+      setTimeout(initFirebaseIfConfigured, 0);
+
+      document.getElementById('toggleTeacherViewBtn').addEventListener('click', () => setTeacherView(!isTeacherView));
+      document.getElementById('backToLessonsBtn').addEventListener('click', () => setTeacherView(false));
+
+      // Interactive Lesson 1 bindings
+      document.getElementById('l1BackBtn').addEventListener('click', closeLesson1View);
+      document.querySelectorAll('.l1-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchL1Tab(btn.dataset.l1tab));
+      });
+      document.getElementById('l1CheckPracticeBtn').addEventListener('click', () => {
+        const checkRow = (vId, eId, fId, stId, exp) => {
+          const v = Number(document.getElementById(vId).value);
+          const e = Number(document.getElementById(eId).value);
+          const f = Number(document.getElementById(fId).value);
+          const ok = v === exp[0] && e === exp[1] && f === exp[2];
+          const cell = document.getElementById(stId);
+          cell.textContent = ok ? '✓ Вірно' : '✗ Перевірте';
+          cell.className = 'py-2.5 px-3 font-semibold ' + (ok ? 'text-emerald-600' : 'text-rose-600');
+          return ok;
+        };
+        const r1 = checkRow('pCubeV', 'pCubeE', 'pCubeF', 'pCubeStatus', [8, 12, 6]);
+        const r2 = checkRow('pPyrV', 'pPyrE', 'pPyrF', 'pPyrStatus', [5, 8, 5]);
+        const r3 = checkRow('pOctV', 'pOctE', 'pOctF', 'pOctStatus', [6, 12, 8]);
+        const totalOk = [r1, r2, r3].filter(Boolean).length;
+        document.getElementById('l1PracticeResult').textContent = `Правильно заповнено: ${totalOk} з 3 фігур`;
+        if (totalOk === 3) showToast('Усі 3 фігури заповнено правильно!');
+      });
+      document.getElementById('l1PracticeNote').addEventListener('input', e => {
+        getMeta(1).practiceNote = e.target.value;
+        saveState();
+      });
+      ['hwReadCheck', 'hwQuizCheck', 'hwPracticeCheck'].forEach(cid => {
+        document.getElementById(cid).addEventListener('change', () => {
+          const m = getMeta(1);
+          m.hw = {
+            read: document.getElementById('hwReadCheck').checked,
+            quiz: document.getElementById('hwQuizCheck').checked,
+            practice: document.getElementById('hwPracticeCheck').checked
+          };
+          saveState();
+        });
+      });
+      document.querySelectorAll('.l1-rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = getMeta(1);
+          m.reflection = m.reflection || {};
+          m.reflection.rate = Number(btn.dataset.rate);
+          saveState();
+          loadL1ExtraState();
+        });
+      });
+      document.getElementById('l1SaveRefBtn').addEventListener('click', () => {
+        const m = getMeta(1);
+        m.reflection = m.reflection || {};
+        m.reflection.best = document.getElementById('l1RefBest').value.trim();
+        m.reflection.hard = document.getElementById('l1RefHard').value.trim();
+        saveState();
+        document.getElementById('l1RefSavedHint').textContent = 'Збережено щойно ✓';
+        showToast('Рефлексію збережено!');
+      });
+      document.querySelectorAll('.l1-shape-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          l1ShapeKey = btn.dataset.shape;
+          document.querySelectorAll('.l1-shape-btn').forEach(b => {
+            b.className = b.dataset.shape === l1ShapeKey
+              ? 'l1-shape-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500 text-white transition'
+              : 'l1-shape-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition';
+          });
+          updateL1Topology();
+        });
+      });
+      document.getElementById('l1WireToggle').addEventListener('click', e => {
+        l1Solid = !l1Solid;
+        e.target.textContent = l1Solid ? 'Режим: Сітка + грані' : 'Режим: Тільки каркас';
+      });
+      document.getElementById('l1AutoRotateBtn').addEventListener('click', e => {
+        l1AutoRotate = !l1AutoRotate;
+        e.target.textContent = l1AutoRotate ? 'Пауза обертання' : 'Запустити обертання';
+      });
+      document.getElementById('l1ResetQuizBtn').addEventListener('click', () => {
+        l1Answers = {};
+        document.getElementById('l1QuizResult').textContent = 'Відповідайте на запитання, щоб побачити результат.';
+        renderL1Quiz();
+      });
+      document.getElementById('l1MarkDoneBtn').addEventListener('click', () => {
+        getMeta(1).done = true;
+        getMeta(1).appStatus = 'ready';
+        saveState();
+        updateStats();
+        showToast('Урок № 1 позначено як пройдений!');
+      });
+
+      const l1Canvas = document.getElementById('l1Canvas');
+      const startDrag = (x, y) => { l1Dragging = true; l1LastX = x; l1LastY = y; };
+      const moveDrag = (x, y) => {
+        if (!l1Dragging) return;
+        l1RotY += (x - l1LastX) * 0.01;
+        l1RotX += (y - l1LastY) * 0.01;
+        l1LastX = x;
+        l1LastY = y;
+      };
+      const endDrag = () => { l1Dragging = false; };
+      l1Canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      l1Canvas.addEventListener('touchstart', e => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      l1Canvas.addEventListener('touchmove', e => {
+        if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', endDrag);
+
+      document.getElementById('tSearchInput').addEventListener('input', e => {
+        teacherSearch = e.target.value;
+        renderTeacherCabinet();
+      });
+      document.getElementById('tClassFilter').addEventListener('change', e => {
+        teacherClassFilter = e.target.value;
+        renderTeacherCabinet();
+      });
+      document.getElementById('tAccessFilter').addEventListener('change', e => {
+        teacherAccessFilter = e.target.value;
+        renderTeacherCabinet();
+      });
+      document.getElementById('allowlistForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('allowEmailInput');
+        const email = inp.value.trim().toLowerCase();
+        if (!email) return;
+        if (!allowedEmails.some(a => a.toLowerCase() === email)) {
+          allowedEmails.push(email);
+          allowedEmails.sort();
+          saveAllowlistLocal();
+        }
+        if (fbDb && isCloudUser && currentUser && currentUser.isTeacher) {
+          fbDb.collection('allowed_emails').doc(email).set({ addedAt: new Date().toISOString() }).catch(() => {});
+        }
+        inp.value = '';
+        renderAllowlist();
+        showToast(`Дозволено доступ для ${email}`);
+      });
+      document.getElementById('tViewListBtn').addEventListener('click', () => {
+        teacherViewMode = 'list';
+        renderTeacherCabinet();
+      });
+      document.getElementById('tViewMatrixBtn').addEventListener('click', () => {
+        teacherViewMode = 'matrix';
+        renderTeacherCabinet();
+      });
+      document.getElementById('importStudentsInput').addEventListener('change', async e => {
+        await handleImportStudentFiles(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', exportClassCsv);
+      document.getElementById('sdCloseBtn').addEventListener('click', closeStudentDetailModal);
+      document.getElementById('studentDetailModal').addEventListener('click', e => {
+        if (e.target.id === 'studentDetailModal') closeStudentDetailModal();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('statusFilter').addEventListener('change', e => {
+        statusFilter = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('viewCardsBtn').addEventListener('click', () => {
+        viewMode = 'cards';
+        renderAll();
+      });
+
+      document.getElementById('viewTableBtn').addEventListener('click', () => {
+        viewMode = 'table';
+        renderAll();
+      });
+
+      document.getElementById('printBtn').addEventListener('click', () => {
+        document.body.classList.add('print-table-only');
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-table-only'), 300);
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', exportProgressJson);
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+      // Interactive 3D cube toggle
+      const cubeToggle = document.getElementById('cubeToggle');
+      const cube3d = document.getElementById('cube3d');
+      const cubeHint = document.getElementById('cubeHint');
+      const toggleCube = () => {
+        cube3d.classList.toggle('paused');
+        cubeHint.textContent = cube3d.classList.contains('paused') ? 'Клік — пуск' : 'Клік — пауза';
+      };
+      cubeToggle.addEventListener('click', toggleCube);
+      cubeToggle.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCube();
+        }
+      });
+
+      // Modal events
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('lessonModal').addEventListener('click', e => {
+        if (e.target.id === 'lessonModal') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && activeModalLessonId !== null) closeModal();
+      });
+
+      document.getElementById('modalDateInput').addEventListener('change', e => {
+        if (activeModalLessonId === null) return;
+        getMeta(activeModalLessonId).date = e.target.value;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('modalAppStatus').addEventListener('change', e => {
+        if (activeModalLessonId === null) return;
+        getMeta(activeModalLessonId).appStatus = e.target.value;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('modalDoneCheck').addEventListener('change', e => {
+        if (activeModalLessonId === null) return;
+        getMeta(activeModalLessonId).done = e.target.checked;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('modalNotesInput').addEventListener('input', e => {
+        if (activeModalLessonId === null) return;
+        getMeta(activeModalLessonId).teacherNote = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('modalPrevBtn').addEventListener('click', () => {
+        if (activeModalLessonId > 1) openModal(activeModalLessonId - 1);
+      });
+      document.getElementById('modalNextBtn').addEventListener('click', () => {
+        if (activeModalLessonId < LESSONS.length) openModal(activeModalLessonId + 1);
+      });
+    });
+  </script>
+</body>
+</html>
