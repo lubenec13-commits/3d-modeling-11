@@ -669,6 +669,11 @@ service cloud.firestore {
             </a>
           </div>
         </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="theory" data-next="interactive" class="l1-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 2. Інтерактивні вправи →
+          </button>
+        </div>
       </div>
 
       <!-- TAB 2: INTERACTIVE EXERCISES (3D Lab + 12-Question Quiz) -->
@@ -733,8 +738,8 @@ service cloud.firestore {
           <div id="l1QuizContainer" class="space-y-3.5"></div>
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <div id="l1QuizResult" class="text-sm font-semibold text-slate-700">Відповідайте на запитання, щоб побачити результат.</div>
-            <button type="button" id="l1MarkDoneBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-              ✓ Позначити Урок 1 як пройдений
+            <button type="button" data-cur="interactive" data-next="practice" class="l1-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              Далі: 3. Практичне завдання →
             </button>
           </div>
         </section>
@@ -798,6 +803,11 @@ service cloud.firestore {
           </p>
           <textarea id="l1PracticeNote" rows="3" placeholder="Наприклад: Настільна лампа — циліндр (основа) + 2 тонкі циліндри (ніжка) + усічений конус (абажур) + сфера (лампочка)." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
         </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="practice" data-next="homework" class="l1-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 4. Домашнє завдання →
+          </button>
+        </div>
       </div>
 
       <!-- TAB 4: HOMEWORK -->
@@ -838,6 +848,11 @@ service cloud.firestore {
             </label>
           </div>
         </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="homework" data-next="reflection" class="l1-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 5. Рефлексія →
+          </button>
+        </div>
       </div>
 
       <!-- TAB 5: REFLECTION -->
@@ -870,11 +885,16 @@ service cloud.firestore {
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <span id="l1RefSavedHint" class="text-xs text-slate-500"></span>
-            <button type="button" id="l1SaveRefBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-              Зберегти рефлексію
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="l1SaveRefBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Зберегти рефлексію
+              </button>
+              <button type="button" id="l1MarkDoneBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                ✓ Позначити Урок 1 як пройдений
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -2289,11 +2309,24 @@ service cloud.firestore {
       document.querySelectorAll('.l1-tab-panel').forEach(p => p.classList.add('hidden'));
       const activePanel = document.getElementById(map[tabKey] || 'l1PanelTheory');
       if (activePanel) activePanel.classList.remove('hidden');
+      const baseLabels = {
+        theory: '1. Теорія',
+        interactive: '2. Інтерактивні вправи',
+        practice: '3. Практичне завдання',
+        homework: '4. Домашнє завдання',
+        reflection: '5. Рефлексія'
+      };
+      const doneTabs = (getMeta(1).completedTabs) || {};
       document.querySelectorAll('.l1-tab-btn').forEach(btn => {
-        const isAct = btn.dataset.l1tab === tabKey;
+        const k = btn.dataset.l1tab;
+        const isAct = k === tabKey;
+        const isDone = !!doneTabs[k];
+        btn.textContent = (baseLabels[k] || k) + (isDone ? ' ✓' : '');
         btn.className = isAct
           ? 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
-          : 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+          : isDone
+            ? 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition'
+            : 'l1-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
       });
       if (tabKey === 'interactive') startL1Loop();
       else stopL1Loop();
@@ -2549,6 +2582,18 @@ service cloud.firestore {
       document.querySelectorAll('.l1-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchL1Tab(btn.dataset.l1tab));
       });
+      document.querySelectorAll('.l1-next-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = btn.dataset.cur;
+          const next = btn.dataset.next;
+          const m = getMeta(1);
+          m.completedTabs = m.completedTabs || {};
+          m.completedTabs[cur] = true;
+          saveState();
+          switchL1Tab(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
       document.getElementById('l1CheckPracticeBtn').addEventListener('click', () => {
         const checkRow = (vId, eId, fId, stId, exp) => {
           const v = Number(document.getElementById(vId).value);
@@ -2630,10 +2675,14 @@ service cloud.firestore {
         renderL1Quiz();
       });
       document.getElementById('l1MarkDoneBtn').addEventListener('click', () => {
-        getMeta(1).done = true;
-        getMeta(1).appStatus = 'ready';
+        const m = getMeta(1);
+        m.done = true;
+        m.appStatus = 'ready';
+        m.completedTabs = m.completedTabs || {};
+        m.completedTabs.reflection = true;
         saveState();
         updateStats();
+        switchL1Tab('reflection');
         showToast('Урок № 1 позначено як пройдений!');
       });
 
