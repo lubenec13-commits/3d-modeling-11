@@ -133,7 +133,7 @@
             Вийти
           </button>
         </div>
-        <button id="toggleTeacherViewBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35 text-xs font-semibold transition">
+        <button id="toggleTeacherViewBtn" type="button" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35 text-xs font-semibold transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
@@ -899,6 +899,325 @@ service cloud.firestore {
         </div>
       </div>
     </div>
+
+    <!-- INTERACTIVE LESSON 2 VIEW -->
+    <div id="lesson2View" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Урок № 2</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-medium">Тема 1 · с. 103–104</span>
+            <span id="l2QuizScoreBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"></span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Класифікація програм для 3D-графіки. Тривимірна система координат. Проекції на площину</h2>
+          <p class="text-xs text-slate-500 mt-1">Оберіть вкладку нижче, щоб опрацювати теорію, 3D-тренажер координат, тест (12 питань), практику, ДЗ та рефлексію.</p>
+        </div>
+        <button id="l2BackBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+          ← До списку уроків
+        </button>
+      </div>
+
+      <!-- 5-Tab Navigation -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Розділи уроку 2">
+        <button type="button" data-l2tab="theory" class="l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">1. Теорія</button>
+        <button type="button" data-l2tab="interactive" class="l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">2. Інтерактивні вправи</button>
+        <button type="button" data-l2tab="practice" class="l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">3. Практичне завдання</button>
+        <button type="button" data-l2tab="homework" class="l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">4. Домашнє завдання</button>
+        <button type="button" data-l2tab="reflection" class="l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">5. Рефлексія</button>
+      </div>
+
+      <!-- TAB 1: THEORY (Extended) -->
+      <div id="l2PanelTheory" class="l2-tab-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">1. Класифікація програм для роботи з тривимірною графікою</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Залежно від призначення, рівня точності та сфери застосування, редактори 3D-графіки поділяють на п'ять основних груп:
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2.5 px-3">Категорія</th>
+                  <th class="py-2.5 px-3">Особливості</th>
+                  <th class="py-2.5 px-3">Приклади програм</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">Універсальні пакети (DCC)</td>
+                  <td class="py-2.5 px-3">Повний цикл: моделювання, текстурування, анімація, симуляції, рендеринг</td>
+                  <td class="py-2.5 px-3">Blender, Autodesk Maya, 3ds Max, Cinema 4D</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">САПР (CAD)</td>
+                  <td class="py-2.5 px-3">Висока інженерна точність, креслення, розрахунки для виробництва</td>
+                  <td class="py-2.5 px-3">AutoCAD, SolidWorks, Fusion 360, FreeCAD</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">Цифрове скульптування</td>
+                  <td class="py-2.5 px-3">Органічні форми, персонажі, висока деталізація мільйонами полігонів</td>
+                  <td class="py-2.5 px-3">ZBrush, Nomad Sculpt, Blender Sculpt</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">Навчальні та браузерні</td>
+                  <td class="py-2.5 px-3">Простий інтерфейс, робота прямо в браузері, ідеально для 3D-друку</td>
+                  <td class="py-2.5 px-3">Tinkercad, SketchUp Free</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">Ігрові рушії</td>
+                  <td class="py-2.5 px-3">Інтерактивна візуалізація 3D-світів у реальному часі, фізика, VR/AR</td>
+                  <td class="py-2.5 px-3">Unreal Engine, Unity, Godot</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">2. Тривимірна система координат (X, Y, Z)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Положення будь-якої точки у просторі однозначно задається трійкою чисел <strong>(x, y, z)</strong> — її відстанню від початку координат <strong>O(0, 0, 0)</strong> уздовж трьох взаємно перпендикулярних осей.
+            </p>
+            <ul class="space-y-2 text-xs text-slate-700">
+              <li class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100"><strong class="text-rose-700">Вісь X (червона)</strong> — ширина (ліворуч / праворуч).</li>
+              <li class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100"><strong class="text-emerald-700">Вісь Y (зелена)</strong> — глибина (вперед / назад) у Blender.</li>
+              <li class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-100"><strong class="text-sky-700">Вісь Z (синя)</strong> — висота (вгору / вниз) у Blender (у деяких рушіях, наприклад Unity, висота — це Y).</li>
+            </ul>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              <strong>Глобальні координати</strong> — спільні для всієї сцени. <strong>Локальні координати</strong> — власна система осей конкретного об'єкта, яка обертається разом із ним.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">3. Проекції тривимірного об'єкта на площину</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Оскільки монітор плоский (2D), щоб побачити 3D-об'єкт, програма виконує <strong>проєктування</strong> простору на площину екрана:
+            </p>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-indigo-950">
+                <strong>Перспективна (центральна) проєкція</strong> — промені сходяться в точці (камері). Далекі об'єкти здаються меншими, як у реальному житті. Зручно для фінальних рендерів та ігор.
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+                <strong>Ортографічна (паралельна) проєкція</strong> — промені паралельні. Розміри не спотворюються з відстанню. Використовується у кресленнях, САПР і точному моделюванні.
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Стандартні ортографічні вигляди у Blender: <strong>Front (спереду — Numpad 1)</strong>, <strong>Right (справа — Numpad 3)</strong>, <strong>Top (зверху — Numpad 7)</strong>, а перемикання перспектива/ортографія — <strong>Numpad 5</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Video Links (as hyperlinks, NOT buttons) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Відеоматеріали до теми (гіперпосилання)</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            <li>
+              <a href="https://www.youtube.com/results?search_query=Blender+%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0+%D0%BA%D0%BE%D0%BE%D1%80%D0%B4%D0%B8%D0%BD%D0%B0%D1%82+X+Y+Z+%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%BE%D1%8E" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 underline font-medium">
+                Тривимірна система координат X, Y, Z у Blender (підбірка відео українською)
+              </a>
+            </li>
+            <li>
+              <a href="https://www.youtube.com/results?search_query=%D0%BE%D1%80%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D1%96%D1%87%D0%BD%D0%B0+%D1%82%D0%B0+%D0%BF%D0%B5%D1%80%D1%81%D0%BF%D0%B5%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D0%B0+%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%86%D1%96%D1%8F+3D" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 underline font-medium">
+                Ортографічна vs перспективна проєкція у 3D-графіці
+              </a>
+            </li>
+            <li>
+              <a href="https://www.youtube.com/results?search_query=%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8+%D0%B4%D0%BB%D1%8F+3D+%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8E%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F+%D0%BE%D0%B3%D0%BB%D1%8F%D0%B4" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 underline font-medium">
+                Огляд і класифікація програм для 3D-моделювання
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="theory" data-next="interactive" class="l2-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 2. Інтерактивні вправи →
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: INTERACTIVE EXERCISES (3D Coord Trainer + 12-Question Quiz) -->
+      <div id="l2PanelInteractive" class="l2-tab-panel hidden space-y-5">
+        <section class="bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold">Інтерактивний 3D-тренажер координат (X, Y, Z)</h3>
+              <p class="text-xs text-slate-400">Рухайте повзунки, щоб переміщати точку A(x, y, z) і спостерігати за її проєкцією на площину.</p>
+            </div>
+            <button type="button" id="l2ProjToggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30 hover:bg-sky-500/30 transition">
+              Проєкція: Перспективна
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-0">
+            <div class="md:col-span-2 flex items-center justify-center bg-slate-950/50 p-4">
+              <canvas id="l2Canvas" width="520" height="300" class="w-full max-w-[520px] h-[260px] sm:h-[300px]"></canvas>
+            </div>
+            <div class="p-5 flex flex-col justify-between gap-4 border-t md:border-t-0 md:border-l border-white/10 text-xs">
+              <div class="space-y-3">
+                <div class="text-center font-bold text-sm text-indigo-300 tabular-nums" id="l2CoordReadout">A (1, 1, 2)</div>
+                <div>
+                  <label class="flex justify-between mb-1"><span class="text-rose-300 font-semibold">Вісь X</span><span id="l2XVal" class="tabular-nums">1</span></label>
+                  <input id="l2XSlider" type="range" min="-3" max="3" step="1" value="1" class="w-full accent-rose-500" />
+                </div>
+                <div>
+                  <label class="flex justify-between mb-1"><span class="text-emerald-300 font-semibold">Вісь Y</span><span id="l2YVal" class="tabular-nums">1</span></label>
+                  <input id="l2YSlider" type="range" min="-3" max="3" step="1" value="1" class="w-full accent-emerald-500" />
+                </div>
+                <div>
+                  <label class="flex justify-between mb-1"><span class="text-sky-300 font-semibold">Вісь Z</span><span id="l2ZVal" class="tabular-nums">2</span></label>
+                  <input id="l2ZSlider" type="range" min="-3" max="3" step="1" value="2" class="w-full accent-sky-500" />
+                </div>
+              </div>
+              <div id="l2ProjHint" class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 leading-relaxed">
+                У перспективі дальні лінії візуально звужуються. Перемкніть режим на ортографічну проєкцію, щоб порівняти!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12-Question Quiz -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Тест для самоперевірки (12 запитань)</h3>
+              <p class="text-xs text-slate-500">Результат автоматично зберігається у вашому профілі та відображається вчителю.</p>
+            </div>
+            <button type="button" id="l2ResetQuizBtn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 self-start sm:self-auto">
+              Пройти заново
+            </button>
+          </div>
+          <div id="l2QuizContainer" class="space-y-3.5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div id="l2QuizResult" class="text-sm font-semibold text-slate-700">Відповідайте на запитання, щоб побачити результат.</div>
+            <button type="button" data-cur="interactive" data-next="practice" class="l2-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+              Далі: 3. Практичне завдання →
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: PRACTICAL TASK -->
+      <div id="l2PanelPractice" class="l2-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Практичне завдання: класифікація програм і проєкції</h3>
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span class="font-medium text-slate-800">1. Яка програма належить до інженерних САПР (CAD)?</span>
+              <select id="l2p1" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                <option value="">— оберіть —</option>
+                <option value="cad">SolidWorks / AutoCAD</option>
+                <option value="game">Unreal Engine</option>
+                <option value="sculpt">ZBrush</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span class="font-medium text-slate-800">2. Яку проєкцію краще обрати для точного креслення?</span>
+              <select id="l2p2" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                <option value="">— оберіть —</option>
+                <option value="persp">Перспективну</option>
+                <option value="ortho">Ортографічну (паралельну)</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span class="font-medium text-slate-800">3. Яка клавіша Numpad у Blender перемикає перспективу/ортографію?</span>
+              <select id="l2p3" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                <option value="">— оберіть —</option>
+                <option value="1">Numpad 1</option>
+                <option value="5">Numpad 5</option>
+                <option value="7">Numpad 7</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="l2CheckPracticeBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Перевірити відповіді
+            </button>
+            <span id="l2PracticeResult" class="text-xs font-medium text-slate-600"></span>
+          </div>
+          <div>
+            <label for="l2PracticeNote" class="block text-xs font-semibold text-slate-700 mb-1.5">Творча робота (додатково):</label>
+            <textarea id="l2PracticeNote" rows="3" placeholder="Опишіть, яку програму з класифікації ви б обрали для створення шкільного проєкту і чому..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="practice" data-next="homework" class="l2-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 4. Домашнє завдання →
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: HOMEWORK -->
+      <div id="l2PanelHomework" class="l2-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Домашнє завдання</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">Базовий рівень</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 leading-relaxed">
+                <li>Опрацювати с. 103–104 підручника та вкладку «1. Теорія».</li>
+                <li>Запам'ятати кольори осей X, Y, Z і різницю між ортографічною та перспективною проєкцією.</li>
+                <li>Пройти тест на 12 запитань на результат не нижче 9/12.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+              <div class="font-bold text-indigo-950">Творчий рівень (за бажанням)</div>
+              <ul class="list-disc pl-4 space-y-1 text-indigo-900 leading-relaxed">
+                <li>Намалювати в зошиті будь-який простий предмет у трьох проєкціях: спереду, справа, зверху.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100 text-xs">
+            <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer"><input type="checkbox" id="l2HwReadCheck" class="w-4 h-4 rounded accent-emerald-600" /><span>Прочитав(ла) с. 103–104 / вкладку «Теорія»</span></label>
+            <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer"><input type="checkbox" id="l2HwQuizCheck" class="w-4 h-4 rounded accent-emerald-600" /><span>Пройшов(ла) тест із 12 запитань</span></label>
+            <label class="flex items-center gap-2.5 text-slate-700 cursor-pointer"><input type="checkbox" id="l2HwPracticeCheck" class="w-4 h-4 rounded accent-emerald-600" /><span>Виконав(ла) практичне завдання</span></label>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" data-cur="homework" data-next="reflection" class="l2-next-step-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            Далі: 5. Рефлексія →
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 5: REFLECTION -->
+      <div id="l2PanelReflection" class="l2-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Рефлексія: оцініть своє розуміння Уроку 2</h3>
+            <p class="text-xs text-slate-500 mt-1">Ваша відповідь зберігається у профілі для вчителя.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-rate="1" class="l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">1 · Складно</button>
+            <button type="button" data-rate="2" class="l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">2 · Потрібна допомога</button>
+            <button type="button" data-rate="3" class="l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">3 · Частково</button>
+            <button type="button" data-rate="4" class="l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">4 · Добре</button>
+            <button type="button" data-rate="5" class="l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition">5 · Усе зрозуміло!</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="l2RefBest" class="block text-xs font-semibold text-slate-700 mb-1.5">Що було найцікавішим на уроці?</label>
+              <textarea id="l2RefBest" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+            </div>
+            <div>
+              <label for="l2RefHard" class="block text-xs font-semibold text-slate-700 mb-1.5">Що залишилося незрозумілим?</label>
+              <textarea id="l2RefHard" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-indigo-500 outline-none resize-y"></textarea>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <span id="l2RefSavedHint" class="text-xs text-slate-500"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="l2SaveRefBtn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Зберегти рефлексію
+              </button>
+              <button type="button" id="l2MarkDoneBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                ✓ Позначити Урок 2 як пройдений
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- FOOTER -->
@@ -1524,7 +1843,7 @@ service cloud.firestore {
 
     function getMeta(id) {
       if (!lessonState[id]) {
-        lessonState[id] = { done: false, date: '', appStatus: id === 1 ? 'ready' : 'planned', teacherNote: '' };
+        lessonState[id] = { done: false, date: '', appStatus: (id === 1 || id === 2) ? 'ready' : 'planned', teacherNote: '' };
       }
       return lessonState[id];
     }
@@ -1666,6 +1985,7 @@ service cloud.firestore {
                 <div class="flex items-center gap-2">
                   ${m.date ? `<span class="text-[11px] text-slate-500 tabular-nums">${escapeHtml(m.date)}</span>` : ''}
                   ${l.id === 1 ? `<button type="button" class="open-l1-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
+                  ${l.id === 2 ? `<button type="button" class="open-l2-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
                   <button type="button" class="open-lesson-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition" data-id="${l.id}">
                     Деталі →
                   </button>
@@ -1693,6 +2013,9 @@ service cloud.firestore {
 
       container.querySelectorAll('.open-l1-app-btn').forEach(btn => {
         btn.addEventListener('click', () => openLesson1View());
+      });
+      container.querySelectorAll('.open-l2-app-btn').forEach(btn => {
+        btn.addEventListener('click', () => openLesson2View());
       });
       container.querySelectorAll('.open-lesson-btn').forEach(btn => {
         btn.addEventListener('click', () => openModal(Number(btn.dataset.id)));
@@ -1924,6 +2247,16 @@ service cloud.firestore {
         openBtn.textContent = 'Увійти як учень';
         logoutBtn.classList.add('hidden');
       }
+      const tBtn = document.getElementById('toggleTeacherViewBtn');
+      if (tBtn) {
+        const showT = !!(currentUser && currentUser.isTeacher);
+        tBtn.classList.toggle('hidden', !showT);
+        if (!showT && isTeacherView) {
+          isTeacherView = false;
+          document.getElementById('teacherView').classList.add('hidden');
+          document.getElementById('studentView').classList.remove('hidden');
+        }
+      }
       updateAccessBanner();
     }
 
@@ -1944,11 +2277,17 @@ service cloud.firestore {
     }
 
     function setTeacherView(show) {
+      if (show && (!currentUser || !currentUser.isTeacher)) {
+        showToast('Доступ до «Кабінету учителя» лише для lubenec13@gmail.com');
+        return;
+      }
       isTeacherView = show;
       document.getElementById('studentView').classList.toggle('hidden', show);
       document.getElementById('teacherView').classList.toggle('hidden', !show);
       const l1 = document.getElementById('lesson1View');
       if (l1) l1.classList.add('hidden');
+      const l2 = document.getElementById('lesson2View');
+      if (l2) l2.classList.add('hidden');
       document.getElementById('toggleTeacherViewLabel').textContent = show ? 'До списку уроків' : 'Кабінет учителя';
       if (show) renderTeacherCabinet();
     }
@@ -2509,6 +2848,221 @@ service cloud.firestore {
       });
     }
 
+    // =========================================================================
+    // ІНТЕРАКТИВНИЙ УРОК №2: СИСТЕМА КООРДИНАТ, ПРОЄКЦІЇ ТА ТЕСТ (12 ПИТАНЬ)
+    // =========================================================================
+    const L2_QUIZ = [
+      { q: 'До якої категорії 3D-програм належить Blender?', opts: ['Універсальні пакети (DCC)', 'Лише для 2D-вектора', 'Аудіоредактор'], ans: 0 },
+      { q: 'Яка група програм призначена для точних інженерних креслень?', opts: ['САПР (CAD)', 'Скульптування', 'Ігрові рушії'], ans: 0 },
+      { q: 'Яка з перелічених програм є браузерною та ідеальною для початківців?', opts: ['Tinkercad', 'ZBrush', 'AutoCAD'], ans: 0 },
+      { q: 'Скільки чисел задає положення точки в тривимірному просторі?', opts: ['2 (x, y)', '3 (x, y, z)', '4 (x, y, z, t)'], ans: 1 },
+      { q: 'Яким кольором у Blender зазвичай позначається вісь X?', opts: ['Зеленим', 'Червоним', 'Синім'], ans: 1 },
+      { q: 'Яка вісь у Blender відповідає за висоту (вгору/вниз)?', opts: ['Вісь X', 'Вісь Y', 'Вісь Z'], ans: 2 },
+      { q: 'Як називається система осей, що обертається разом із самим об’єктом?', opts: ['Глобальна', 'Локальна', 'Абсолютна'], ans: 1 },
+      { q: 'Яка проєкція зменшує об’єкти з відстанню, як людське око?', opts: ['Перспективна', 'Ортографічна', 'Ізометрична'], ans: 0 },
+      { q: 'Яка проєкція зберігає паралельність ліній і точні пропорції?', opts: ['Центральна', 'Ортографічна (паралельна)', 'Конічна'], ans: 1 },
+      { q: 'Яка клавіша Numpad у Blender перемикає між перспективою й ортографією?', opts: ['Numpad 1', 'Numpad 5', 'Numpad 9'], ans: 1 },
+      { q: 'Яка комбінація у Blender відкриває вигляд зверху (Top)?', opts: ['Numpad 1', 'Numpad 3', 'Numpad 7'], ans: 2 },
+      { q: 'До якої групи програм належить ZBrush?', opts: ['Цифрове скульптування', 'САПР (CAD)', 'Табличні процесори'], ans: 0 }
+    ];
+
+    let l2Perspective = true;
+    let l2Answers = {};
+
+    function switchL2Tab(tabKey) {
+      const map = {
+        theory: 'l2PanelTheory',
+        interactive: 'l2PanelInteractive',
+        practice: 'l2PanelPractice',
+        homework: 'l2PanelHomework',
+        reflection: 'l2PanelReflection'
+      };
+      document.querySelectorAll('.l2-tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(map[tabKey] || 'l2PanelTheory');
+      if (activePanel) activePanel.classList.remove('hidden');
+      const labels = {
+        theory: '1. Теорія',
+        interactive: '2. Інтерактивні вправи',
+        practice: '3. Практичне завдання',
+        homework: '4. Домашнє завдання',
+        reflection: '5. Рефлексія'
+      };
+      const doneTabs = (getMeta(2).completedTabs) || {};
+      document.querySelectorAll('.l2-tab-btn').forEach(btn => {
+        const k = btn.dataset.l2tab;
+        const isAct = k === tabKey;
+        const isDone = !!doneTabs[k];
+        btn.textContent = (labels[k] || k) + (isDone ? ' ✓' : '');
+        btn.className = isAct
+          ? 'l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
+          : isDone
+            ? 'l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition'
+            : 'l2-tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+      if (tabKey === 'interactive') drawL2Scene();
+    }
+
+    function drawL2Scene() {
+      const canvas = document.getElementById('l2Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const x = Number(document.getElementById('l2XSlider').value);
+      const y = Number(document.getElementById('l2YSlider').value);
+      const z = Number(document.getElementById('l2ZSlider').value);
+      document.getElementById('l2XVal').textContent = String(x);
+      document.getElementById('l2YVal').textContent = String(y);
+      document.getElementById('l2ZVal').textContent = String(z);
+      document.getElementById('l2CoordReadout').textContent = `A (${x}, ${y}, ${z})`;
+
+      const project = (px, py, pz) => {
+        const angle = 0.65;
+        const tilt = 0.42;
+        const rx = px * Math.cos(angle) - py * Math.sin(angle);
+        const ry = px * Math.sin(angle) + py * Math.cos(angle);
+        const sy = ry * Math.sin(tilt) - pz * Math.cos(tilt);
+        const depth = ry * Math.cos(tilt) + pz * Math.sin(tilt);
+        const baseScale = 34;
+        const factor = l2Perspective ? (10 / (10 - depth * 0.65)) : 1;
+        return { cx: w / 2 + rx * baseScale * factor, cy: h / 2 + 12 + sy * baseScale * factor };
+      };
+
+      const o = project(0, 0, 0);
+      const drawAxis = (tx, ty, tz, color, label) => {
+        const e = project(tx, ty, tz);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(o.cx, o.cy); ctx.lineTo(e.cx, e.cy); ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(label, e.cx + 6, e.cy + 4);
+      };
+
+      // Subtle XY floor grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 1;
+      for (let i = -3; i <= 3; i++) {
+        const a1 = project(i, -3, 0), a2 = project(i, 3, 0);
+        const b1 = project(-3, i, 0), b2 = project(3, i, 0);
+        ctx.beginPath(); ctx.moveTo(a1.cx, a1.cy); ctx.lineTo(a2.cx, a2.cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(b1.cx, b1.cy); ctx.lineTo(b2.cx, b2.cy); ctx.stroke();
+      }
+
+      drawAxis(3.6, 0, 0, '#fb7185', 'X');
+      drawAxis(0, 3.6, 0, '#34d399', 'Y');
+      drawAxis(0, 0, 3.6, '#38bdf8', 'Z');
+
+      // Projection drop lines
+      const pXY = project(x, y, 0);
+      const pA = project(x, y, z);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(226,232,240,0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pA.cx, pA.cy); ctx.lineTo(pXY.cx, pXY.cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(o.cx, o.cy); ctx.lineTo(pXY.cx, pXY.cy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point on XY plane
+      ctx.fillStyle = 'rgba(56,189,248,0.65)';
+      ctx.beginPath(); ctx.arc(pXY.cx, pXY.cy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Main Point A
+      ctx.fillStyle = '#a5b4fc';
+      ctx.beginPath(); ctx.arc(pA.cx, pA.cy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(`A(${x},${y},${z})`, pA.cx + 10, pA.cy - 6);
+    }
+
+    function renderL2Quiz() {
+      const box = document.getElementById('l2QuizContainer');
+      const m = getMeta(2);
+      if (m.quizScore !== undefined) {
+        const badge = document.getElementById('l2QuizScoreBadge');
+        badge.textContent = `Тест: ${m.quizScore}/${L2_QUIZ.length}`;
+        badge.classList.remove('hidden');
+      }
+      box.innerHTML = L2_QUIZ.map((item, qi) => {
+        const chosen = l2Answers[qi];
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+            <div class="text-xs sm:text-sm font-semibold text-slate-900">${qi + 1}. ${escapeHtml(item.q)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${item.opts.map((opt, oi) => {
+                let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400';
+                if (chosen !== undefined) {
+                  if (oi === item.ans) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+                  else if (oi === chosen) cls = 'bg-rose-50 border-rose-300 text-rose-800';
+                  else cls = 'bg-white border-slate-200 text-slate-400';
+                }
+                return `<button type="button" class="l2-opt-btn text-left px-3 py-2 rounded-lg border text-xs transition ${cls}" data-q="${qi}" data-o="${oi}">${escapeHtml(opt)}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('.l2-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          l2Answers[qi] = oi;
+          const answered = Object.keys(l2Answers).length;
+          const correct = L2_QUIZ.reduce((acc, q, i) => acc + (l2Answers[i] === q.ans ? 1 : 0), 0);
+          document.getElementById('l2QuizResult').textContent = `Відповідей: ${answered}/${L2_QUIZ.length} · Правильних: ${correct}/${L2_QUIZ.length}`;
+          if (answered === L2_QUIZ.length) {
+            getMeta(2).quizScore = correct;
+            saveState();
+            const badge = document.getElementById('l2QuizScoreBadge');
+            badge.textContent = `Тест: ${correct}/${L2_QUIZ.length}`;
+            badge.classList.remove('hidden');
+            showToast(`Тест Уроку 2 завершено! Результат: ${correct}/${L2_QUIZ.length}`);
+          }
+          renderL2Quiz();
+        });
+      });
+    }
+
+    function loadL2ExtraState() {
+      const m = getMeta(2);
+      document.getElementById('l2PracticeNote').value = m.practiceNote || '';
+      const hw = m.hw || {};
+      document.getElementById('l2HwReadCheck').checked = !!hw.read;
+      document.getElementById('l2HwQuizCheck').checked = !!hw.quiz;
+      document.getElementById('l2HwPracticeCheck').checked = !!hw.practice;
+      const ref = m.reflection || {};
+      document.getElementById('l2RefBest').value = ref.best || '';
+      document.getElementById('l2RefHard').value = ref.hard || '';
+      document.querySelectorAll('.l2-rate-btn').forEach(btn => {
+        const active = Number(btn.dataset.rate) === Number(ref.rate || 0);
+        btn.className = active
+          ? 'l2-rate-btn px-3.5 py-2 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-800 text-xs font-bold transition'
+          : 'l2-rate-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition';
+      });
+    }
+
+    function openLesson2View() {
+      isTeacherView = false;
+      stopL1Loop();
+      document.getElementById('studentView').classList.add('hidden');
+      document.getElementById('teacherView').classList.add('hidden');
+      document.getElementById('lesson1View').classList.add('hidden');
+      document.getElementById('lesson2View').classList.remove('hidden');
+      document.getElementById('toggleTeacherViewLabel').textContent = 'Кабінет учителя';
+      renderL2Quiz();
+      loadL2ExtraState();
+      switchL2Tab('theory');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLesson2View() {
+      document.getElementById('lesson2View').classList.add('hidden');
+      document.getElementById('studentView').classList.remove('hidden');
+      renderAll();
+    }
+
     // Event Bindings
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
@@ -2579,6 +3133,90 @@ service cloud.firestore {
 
       // Interactive Lesson 1 bindings
       document.getElementById('l1BackBtn').addEventListener('click', closeLesson1View);
+      document.getElementById('l2BackBtn').addEventListener('click', closeLesson2View);
+      document.querySelectorAll('.l2-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchL2Tab(btn.dataset.l2tab));
+      });
+      document.querySelectorAll('.l2-next-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = btn.dataset.cur, next = btn.dataset.next;
+          const m = getMeta(2);
+          m.completedTabs = m.completedTabs || {};
+          m.completedTabs[cur] = true;
+          saveState();
+          switchL2Tab(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      ['l2XSlider', 'l2YSlider', 'l2ZSlider'].forEach(id => {
+        document.getElementById(id).addEventListener('input', drawL2Scene);
+      });
+      document.getElementById('l2ProjToggle').addEventListener('click', e => {
+        l2Perspective = !l2Perspective;
+        e.target.textContent = l2Perspective ? 'Проєкція: Перспективна' : 'Проєкція: Ортографічна';
+        drawL2Scene();
+      });
+      document.getElementById('l2ResetQuizBtn').addEventListener('click', () => {
+        l2Answers = {};
+        document.getElementById('l2QuizResult').textContent = 'Відповідайте на запитання, щоб побачити результат.';
+        renderL2Quiz();
+      });
+      document.getElementById('l2CheckPracticeBtn').addEventListener('click', () => {
+        const ok1 = document.getElementById('l2p1').value === 'cad';
+        const ok2 = document.getElementById('l2p2').value === 'ortho';
+        const ok3 = document.getElementById('l2p3').value === '5';
+        const total = [ok1, ok2, ok3].filter(Boolean).length;
+        const m = getMeta(2);
+        m.practiceScore = total;
+        m.practiceTotal = 3;
+        saveState();
+        document.getElementById('l2PracticeResult').textContent = `Правильно: ${total} з 3 (збережено для вчителя)`;
+        if (total === 3) showToast('Усі 3 відповіді правильні!');
+      });
+      document.getElementById('l2PracticeNote').addEventListener('input', e => {
+        getMeta(2).practiceNote = e.target.value;
+        saveState();
+      });
+      ['l2HwReadCheck', 'l2HwQuizCheck', 'l2HwPracticeCheck'].forEach(cid => {
+        document.getElementById(cid).addEventListener('change', () => {
+          const m = getMeta(2);
+          m.hw = {
+            read: document.getElementById('l2HwReadCheck').checked,
+            quiz: document.getElementById('l2HwQuizCheck').checked,
+            practice: document.getElementById('l2HwPracticeCheck').checked
+          };
+          saveState();
+        });
+      });
+      document.querySelectorAll('.l2-rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = getMeta(2);
+          m.reflection = m.reflection || {};
+          m.reflection.rate = Number(btn.dataset.rate);
+          saveState();
+          loadL2ExtraState();
+        });
+      });
+      document.getElementById('l2SaveRefBtn').addEventListener('click', () => {
+        const m = getMeta(2);
+        m.reflection = m.reflection || {};
+        m.reflection.best = document.getElementById('l2RefBest').value.trim();
+        m.reflection.hard = document.getElementById('l2RefHard').value.trim();
+        saveState();
+        document.getElementById('l2RefSavedHint').textContent = 'Збережено щойно ✓';
+        showToast('Рефлексію Уроку 2 збережено!');
+      });
+      document.getElementById('l2MarkDoneBtn').addEventListener('click', () => {
+        const m = getMeta(2);
+        m.done = true;
+        m.appStatus = 'ready';
+        m.completedTabs = m.completedTabs || {};
+        m.completedTabs.reflection = true;
+        saveState();
+        updateStats();
+        switchL2Tab('reflection');
+        showToast('Урок № 2 позначено як пройдений!');
+      });
       document.querySelectorAll('.l1-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchL1Tab(btn.dataset.l1tab));
       });
