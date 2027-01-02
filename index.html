@@ -2455,7 +2455,7 @@ service cloud.firestore {
         btn.addEventListener('click', () => {
           const tid = Number(btn.dataset.topicToggle);
           expandedTopics[tid] = !expandedTopics[tid];
-          renderCards();
+          renderAll();
         });
       });
       container.querySelectorAll('.open-l1-app-btn').forEach(btn => {
@@ -3272,8 +3272,7 @@ service cloud.firestore {
               ${item.opts.map((opt, oi) => {
                 let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400';
                 if (chosen !== undefined) {
-                  if (oi === item.ans) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
-                  else if (oi === chosen) cls = 'bg-rose-50 border-rose-300 text-rose-800';
+                  if (oi === chosen) cls = 'bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold';
                   else cls = 'bg-white border-slate-200 text-slate-400';
                 }
                 return `<button type="button" class="l1-opt-btn text-left px-3 py-2 rounded-lg border text-xs transition ${cls}" data-q="${qi}" data-o="${oi}">${escapeHtml(opt)}</button>`;
@@ -3451,8 +3450,7 @@ service cloud.firestore {
               ${item.opts.map((opt, oi) => {
                 let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400';
                 if (chosen !== undefined) {
-                  if (oi === item.ans) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
-                  else if (oi === chosen) cls = 'bg-rose-50 border-rose-300 text-rose-800';
+                  if (oi === chosen) cls = 'bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold';
                   else cls = 'bg-white border-slate-200 text-slate-400';
                 }
                 return `<button type="button" class="l2-opt-btn text-left px-3 py-2 rounded-lg border text-xs transition ${cls}" data-q="${qi}" data-o="${oi}">${escapeHtml(opt)}</button>`;
@@ -4080,9 +4078,8 @@ service cloud.firestore {
         const picked = savedAns[idx];
         const optsHtml = item.opts.map((opt, oIdx) => {
           let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
-          if (picked !== undefined) {
-            if (oIdx === item.ans) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold';
-            else if (oIdx === picked && picked !== item.ans) cls = 'border-rose-400 bg-rose-50 text-rose-800';
+          if (picked !== undefined && oIdx === picked) {
+            cls = 'border-indigo-400 bg-indigo-50 text-indigo-900 font-semibold';
           }
           return `<button type="button" data-q="${idx}" data-o="${oIdx}" class="l3-q-opt text-left px-3 py-2 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
         }).join('');
@@ -4129,7 +4126,7 @@ service cloud.firestore {
     function closeLesson3View() {
       document.getElementById('lesson3View').classList.add('hidden');
       document.getElementById('studentView').classList.remove('hidden');
-      render();
+      renderAll();
     }
 
     function bindLesson3Events() {
