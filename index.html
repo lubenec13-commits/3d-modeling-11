@@ -543,6 +543,59 @@ service cloud.firestore {
 
       <!-- TAB 1: THEORY -->
       <div id="l1PanelTheory" class="l1-tab-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Наочність: від 2D-площини до 3D-моделі</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 2D vs 3D SVG -->
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 150" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Порівняння 2D та 3D">
+                <!-- 2D side -->
+                <line x1="28" y1="120" x2="145" y2="120" stroke="#dc2626" stroke-width="2"/>
+                <line x1="28" y1="120" x2="28" y2="25" stroke="#16a34a" stroke-width="2"/>
+                <rect x="48" y="50" width="66" height="58" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <text x="148" y="124" font-size="11" font-weight="bold" fill="#dc2626">X</text>
+                <text x="23" y="18" font-size="11" font-weight="bold" fill="#16a34a">Y</text>
+                <text x="81" y="142" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">2D (площина)</text>
+                <!-- Arrow -->
+                <line x1="162" y1="80" x2="188" y2="80" stroke="#6366f1" stroke-width="2.5"/>
+                <polygon points="186,74 198,80 186,86" fill="#6366f1"/>
+                <!-- 3D side -->
+                <polygon points="235,62 290,62 290,115 235,115" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/>
+                <polygon points="235,62 260,38 315,38 290,62" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+                <polygon points="290,62 315,38 315,91 290,115" fill="#a5b4fc" stroke="#4338ca" stroke-width="2"/>
+                <line x1="215" y1="115" x2="335" y2="115" stroke="#dc2626" stroke-width="1.8"/>
+                <line x1="235" y1="128" x2="235" y2="18" stroke="#2563eb" stroke-width="1.8"/>
+                <line x1="224" y1="124" x2="275" y2="82" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <text x="339" y="119" font-size="11" font-weight="bold" fill="#dc2626">X</text>
+                <text x="231" y="12" font-size="11" font-weight="bold" fill="#2563eb">Z</text>
+                <text x="278" y="84" font-size="10" font-weight="bold" fill="#16a34a">Y</text>
+                <text x="275" y="142" font-size="11" font-weight="bold" fill="#312e81" text-anchor="middle">3D (об’єм)</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">У 3D додається третя вісь глибини/висоти — модель має об’єм.</figcaption>
+            </figure>
+
+            <!-- Mesh elements SVG -->
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 150" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Вершина, ребро, грань">
+                <polygon points="105,58 175,58 175,122 105,122" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5"/>
+                <polygon points="105,58 140,28 210,28 175,58" fill="#c7d2fe" stroke="#4f46e5" stroke-width="2"/>
+                <polygon points="175,58 210,28 210,92 175,122" fill="#a5b4fc" stroke="#4f46e5" stroke-width="2"/>
+                <!-- Highlighted Edge -->
+                <line x1="175" y1="58" x2="175" y2="122" stroke="#f59e0b" stroke-width="4.5"/>
+                <!-- Highlighted Vertex -->
+                <circle cx="105" cy="58" r="6" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+                <!-- Labels -->
+                <line x1="100" y1="56" x2="62" y2="38" stroke="#dc2626" stroke-width="1.5"/>
+                <text x="58" y="34" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="end">Вершина (V)</text>
+                <line x1="178" y1="90" x2="225" y2="112" stroke="#d97706" stroke-width="1.5"/>
+                <text x="230" y="116" font-size="11" font-weight="bold" fill="#b45309">Ребро (E)</text>
+                <text x="140" y="95" font-size="11" font-weight="bold" fill="#312e81" text-anchor="middle">Грань (F)</text>
+                <text x="180" y="143" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Формула Ейлера: V − E + F = 2 (8 − 12 + 6 = 2)</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">Три будівельні цеглинки будь-якого полігонального об’єкта.</figcaption>
+            </figure>
+          </div>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
             <h3 class="text-sm font-bold text-slate-900">Чим 3D-графіка відрізняється від 2D?</h3>
@@ -928,6 +981,50 @@ service cloud.firestore {
 
       <!-- TAB 1: THEORY (Extended) -->
       <div id="l2PanelTheory" class="l2-tab-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Наочність: координати та проєкції у 3D-просторі</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- XYZ axes SVG -->
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 155" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Система координат X Y Z у Blender">
+                <!-- Origin -->
+                <line x1="160" y1="100" x2="295" y2="100" stroke="#dc2626" stroke-width="2.5"/>
+                <polygon points="293,95 305,100 293,105" fill="#dc2626"/>
+                <line x1="160" y1="100" x2="160" y2="18" stroke="#2563eb" stroke-width="2.5"/>
+                <polygon points="155,20 160,8 165,20" fill="#2563eb"/>
+                <line x1="160" y1="100" x2="90" y2="138" stroke="#16a34a" stroke-width="2.5"/>
+                <polygon points="94,142 82,143 89,132" fill="#16a34a"/>
+                <!-- Point P -->
+                <line x1="230" y1="100" x2="210" y2="115" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="1.5"/>
+                <line x1="210" y1="115" x2="210" y2="52" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="1.5"/>
+                <circle cx="210" cy="52" r="5" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>
+                <text x="218" y="48" font-size="11" font-weight="bold" fill="#312e81">P(x, y, z)</text>
+                <text x="310" y="104" font-size="12" font-weight="bold" fill="#dc2626">X (вправо)</text>
+                <text x="168" y="16" font-size="12" font-weight="bold" fill="#2563eb">Z (вгору у Blender)</text>
+                <text x="72" y="148" font-size="11" font-weight="bold" fill="#16a34a" text-anchor="end">Y (вглиб)</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">Кольори осей у Blender: <strong>X</strong> — червона, <strong>Y</strong> — зелена, <strong>Z</strong> — синя.</figcaption>
+            </figure>
+
+            <!-- Perspective vs Orthographic SVG -->
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 155" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Перспективна та ортографічна проєкції">
+                <!-- Perspective -->
+                <polygon points="30,115 95,48 145,48 165,115" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                <line x1="30" y1="115" x2="112" y2="25" stroke="#94a3b8" stroke-dasharray="3,2"/>
+                <line x1="165" y1="115" x2="112" y2="25" stroke="#94a3b8" stroke-dasharray="3,2"/>
+                <circle cx="112" cy="25" r="3" fill="#4f46e5"/>
+                <text x="98" y="138" font-size="11" font-weight="bold" fill="#312e81" text-anchor="middle">Перспективна (є точка сходу)</text>
+                <!-- Orthographic -->
+                <rect x="215" y="48" width="105" height="67" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                <line x1="215" y1="115" x2="215" y2="25" stroke="#86efac" stroke-dasharray="3,2"/>
+                <line x1="320" y1="115" x2="320" y2="25" stroke="#86efac" stroke-dasharray="3,2"/>
+                <text x="268" y="138" font-size="11" font-weight="bold" fill="#166534" text-anchor="middle">Ортографічна (паралельні)</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">Перспектива — як бачить око; ортографія — для точних креслень (<code>Numpad 5</code>).</figcaption>
+            </figure>
+          </div>
+        </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
           <h3 class="text-sm font-bold text-slate-900">1. Класифікація програм для роботи з тривимірною графікою</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
@@ -1218,16 +1315,354 @@ service cloud.firestore {
         </div>
       </div>
     </div>
+
+    <div id="lesson3View" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Урок № 3</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Тема 1. Тривимірна графіка</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">с. 105–106</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Сцена, об'єкти та їх елементи. Матеріали. Текстури. Освітлення та камери. Рендеринг.</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Інструктаж з БЖД. Натисніть «Далі» внизу кожного розділу, щоб відкрити наступний крок.</p>
+        </div>
+        <button id="l3BackBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition shrink-0">
+          ← До списку уроків
+        </button>
+      </div>
+
+      <!-- 5-tab bar -->
+      <div class="flex flex-wrap gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
+        <button type="button" data-l3tab="theory" class="l3-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white">1. Теорія <span class="l3-tab-check ml-1 hidden text-emerald-300">✓</span></button>
+        <button type="button" data-l3tab="practice" class="l3-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">2. Інтерактивні вправи <span class="l3-tab-check ml-1 hidden text-emerald-500">✓</span></button>
+        <button type="button" data-l3tab="lab" class="l3-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">3. Практичне завдання <span class="l3-tab-check ml-1 hidden text-emerald-500">✓</span></button>
+        <button type="button" data-l3tab="hw" class="l3-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">4. Домашнє завдання <span class="l3-tab-check ml-1 hidden text-emerald-500">✓</span></button>
+        <button type="button" data-l3tab="reflect" class="l3-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">5. Рефлексія <span class="l3-tab-check ml-1 hidden text-emerald-500">✓</span></button>
+      </div>
+
+      <!-- TAB 1: THEORY -->
+      <section id="l3TabTheory" class="l3-tab-panel space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 text-sm text-slate-700 leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+            <strong>Інструктаж з БЖД:</strong> працюючи за комп'ютером, дотримуйтеся відстані 50–70 см до монітора, робіть перерву для очей кожні 20 хвилин (правило 20–20–20) та стежте за правильною поставою.
+          </div>
+
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-2">1. Тривимірна сцена та об'єкти</h3>
+            <p><strong>3D-сцена</strong> — це віртуальний простір, у якому розміщуються всі елементи майбутнього зображення або анімації. Основні типи об'єктів сцени:</p>
+            <ul class="list-disc pl-5 mt-1.5 space-y-1">
+              <li><strong>Меш-об'єкти (Mesh)</strong> — полігональні моделі (куб, сфера, циліндр, персонаж), що складаються з <em>вершин (Vertex)</em>, <em>ребер (Edge)</em> та <em>граней (Face/Polygon)</em>.</li>
+              <li><strong>Криві та поверхні</strong> — гладкі лінії (Безьє, NURBS) для створення логотипів, дротів, архітектурних деталей.</li>
+              <li><strong>Джерела світла (Light)</strong> — формують освітлення, відблиски та тіні.</li>
+              <li><strong>Камери (Camera)</strong> — визначають точку зору, кут огляду та кадр, який побачить глядач після рендерингу.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-2">2. Матеріали та текстури</h3>
+            <p><strong>Матеріал (Material)</strong> описує, як поверхня об'єкта взаємодіє зі світлом. У сучасному 3D (стандарт PBR — <em>Physically Based Rendering</em>) ключові параметри:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">Base Color (Базовий колір)</strong><div class="text-xs mt-0.5">Основний колір поверхні без урахування тіней і відблисків.</div></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">Metallic (Металічність)</strong><div class="text-xs mt-0.5">0 — діелектрик (пластик, дерево), 1 — чистий метал (золото, сталь).</div></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">Roughness (Шорсткість)</strong><div class="text-xs mt-0.5">0 — ідеальне дзеркало, 1 — повністю матова поверхня.</div></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-slate-900">Emission (Світіння)</strong><div class="text-xs mt-0.5">Власне випромінювання світла (лампа, екран, неон).</div></div>
+            </div>
+            <p class="mt-2.5"><strong>Текстура</strong> — це зображення або математична формула, накладена на поверхню об'єкта. Розрізняють <em>растрові текстури</em> (фотографії дерева, цегли, тканини, які накладаються за допомогою UV-розгортки) та <em>процедурні текстури</em> (шум, мармур, клітинка — генеруються формулами й не втрачають чіткості при наближенні).</p>
+          </div>
+
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-2">3. Освітлення та камери</h3>
+            <p>Типи джерел світла у Blender та більшості 3D-редакторів:</p>
+            <div class="overflow-x-auto mt-2">
+              <table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr>
+                    <th class="text-left p-2.5 font-semibold">Тип світла</th>
+                    <th class="text-left p-2.5 font-semibold">Аналог у житті</th>
+                    <th class="text-left p-2.5 font-semibold">Особливості</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-2.5 font-semibold">Point (Точкове)</td><td class="p-2.5">Лампочка</td><td class="p-2.5">Світить рівномірно на всі боки з однієї точки.</td></tr>
+                  <tr><td class="p-2.5 font-semibold">Sun (Сонце)</td><td class="p-2.5">Сонячні промені</td><td class="p-2.5">Паралельні промені, однакове освітлення по всій сцені.</td></tr>
+                  <tr><td class="p-2.5 font-semibold">Spot (Прожектор)</td><td class="p-2.5">Ліхтарик / софіт</td><td class="p-2.5">Конус світла з налаштуванням кута та м'якості краю.</td></tr>
+                  <tr><td class="p-2.5 font-semibold">Area (Площина)</td><td class="p-2.5">Вікно / софтбокс</td><td class="p-2.5">М'які реалістичні тіні, популярне в студійному рендері.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2.5">У класичній схемі <strong>триточкового освітлення</strong> використовують три джерела: <em>ключове (Key Light)</em>, <em>заповнювальне (Fill Light)</em> та <em>контрове (Rim/Back Light)</em>. <strong>Камера</strong> налаштовується через фокусну відстань (наприклад, 35–50 мм — природний кадр, 85 мм — портрет).</p>
+          </div>
+
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-2">4. Рендеринг (Візуалізація)</h3>
+            <p><strong>Рендеринг</strong> — це фінальний процес обчислення комп'ютером 2D-зображення або відеокадру на основі 3D-сцени, матеріалів, світла, тіней і положення камери. У Blender є два основні рушії:</p>
+            <ul class="list-disc pl-5 mt-1.5 space-y-1">
+              <li><strong>Eevee</strong> — рендер реального часу (швидкий, чудово підходить для навчання, прев'ю та ігрової графіки).</li>
+              <li><strong>Cycles</strong> — фізично точне трасування променів (Path Tracing), дає фотореалістичні тіні й відбиття, але потребує більше часу.</li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 120" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Типи джерел світла">
+                <!-- Point -->
+                <circle cx="48" cy="48" r="8" fill="#f59e0b"/>
+                <line x1="48" y1="28" x2="48" y2="36" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="48" y1="60" x2="48" y2="68" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="28" y1="48" x2="36" y2="48" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="60" y1="48" x2="68" y2="48" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="34" y1="34" x2="40" y2="40" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="56" y1="56" x2="62" y2="62" stroke="#f59e0b" stroke-width="2"/>
+                <text x="48" y="96" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Point</text>
+                <!-- Sun -->
+                <line x1="115" y1="26" x2="115" y2="70" stroke="#f59e0b" stroke-width="2.5"/>
+                <line x1="132" y1="26" x2="132" y2="70" stroke="#f59e0b" stroke-width="2.5"/>
+                <line x1="149" y1="26" x2="149" y2="70" stroke="#f59e0b" stroke-width="2.5"/>
+                <text x="132" y="96" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Sun</text>
+                <!-- Spot -->
+                <polygon points="222,26 192,72 252,72" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+                <text x="222" y="96" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Spot</text>
+                <!-- Area -->
+                <rect x="282" y="26" width="54" height="10" fill="#f59e0b" rx="2"/>
+                <polygon points="282,36 336,36 346,72 272,72" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="309" y="96" font-size="11" font-weight="bold" fill="#334155" text-anchor="middle">Area</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">Форма променів 4 базових джерел світла у 3D.</figcaption>
+            </figure>
+
+            <figure class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center">
+              <svg viewBox="0 0 360 120" class="w-full max-w-[360px] h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема триточкового освітлення">
+                <circle cx="180" cy="60" r="18" fill="#4f46e5"/>
+                <text x="180" y="64" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">Об'єкт</text>
+                <!-- Camera -->
+                <rect x="166" y="95" width="28" height="16" rx="3" fill="#334155"/>
+                <text x="180" y="106" font-size="8" fill="#fff" text-anchor="middle">Камера</text>
+                <!-- Key Light -->
+                <circle cx="105" cy="90" r="9" fill="#f59e0b"/>
+                <line x1="113" y1="85" x2="162" y2="66" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/>
+                <text x="64" y="94" font-size="10" font-weight="bold" fill="#b45309">Key (ключове)</text>
+                <!-- Fill Light -->
+                <circle cx="255" cy="90" r="8" fill="#fbbf24"/>
+                <line x1="247" y1="85" x2="198" y2="66" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="3,2"/>
+                <text x="270" y="94" font-size="10" font-weight="bold" fill="#92400e">Fill (заповн.)</text>
+                <!-- Rim Light -->
+                <circle cx="235" cy="22" r="8" fill="#38bdf8"/>
+                <line x1="227" y1="28" x2="194" y2="48" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="3,2"/>
+                <text x="249" y="25" font-size="10" font-weight="bold" fill="#0369a1">Rim (контрове)</text>
+              </svg>
+              <figcaption class="text-[11px] text-slate-600 mt-1 text-center">Вигляд зверху: класична схема триточкового освітлення.</figcaption>
+            </figure>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-indigo-900">Корисні відеоматеріали до уроку (перегляньте за бажанням):</div>
+            <ul class="list-disc pl-5 space-y-1 text-indigo-800">
+              <li><a href="https://www.youtube.com/results?search_query=Blender+матеріали+та+текстури+українською" target="_blank" rel="noopener noreferrer" class="underline hover:text-indigo-950">Матеріали та текстури у Blender (підбірка українською) ↗</a></li>
+              <li><a href="https://www.youtube.com/results?search_query=Blender+освітлення+триточкове+світло" target="_blank" rel="noopener noreferrer" class="underline hover:text-indigo-950">Освітлення та триточкове світло у 3D-сцені ↗</a></li>
+              <li><a href="https://www.youtube.com/results?search_query=Blender+Eevee+vs+Cycles+українською" target="_blank" rel="noopener noreferrer" class="underline hover:text-indigo-950">Порівняння рушіїв рендерингу Eevee та Cycles ↗</a></li>
+            </ul>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" data-l3next="practice" class="l3-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              Далі: 2. Інтерактивні вправи →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INTERACTIVE LAB + QUIZ -->
+      <section id="l3TabPractice" class="l3-tab-panel hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Міні-лабораторія: матеріал, світло та рендеринг</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Спробуйте змінити колір, шорсткість, металічність і кут освітлення, щоб побачити, як формується фінальний рендер сфери.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7 flex flex-col items-center">
+              <canvas id="l3SceneCanvas" width="440" height="280" class="w-full max-w-[440px] rounded-2xl border border-slate-200 bg-slate-900 shadow-inner"></canvas>
+              <div id="l3CanvasCaption" class="text-[11px] text-slate-500 mt-2 text-center"></div>
+            </div>
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 flex justify-between"><span>Колір матеріалу (Base Color)</span></label>
+                <div class="flex items-center gap-2 mt-1">
+                  <input id="l3MatColor" type="color" value="#4f46e5" class="w-10 h-8 rounded cursor-pointer border border-slate-200" />
+                  <span id="l3MatColorLabel" class="font-mono text-slate-600">#4f46e5</span>
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 flex justify-between"><span>Шорсткість (Roughness)</span><span id="l3RoughVal" class="tabular-nums text-indigo-700">0.30</span></label>
+                <input id="l3Rough" type="range" min="0.05" max="1" step="0.05" value="0.3" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 flex justify-between"><span>Металічність (Metallic)</span><span id="l3MetalVal" class="tabular-nums text-indigo-700">0.20</span></label>
+                <input id="l3Metal" type="range" min="0" max="1" step="0.05" value="0.2" class="w-full accent-indigo-600" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 flex justify-between"><span>Кут джерела світла</span><span id="l3LightAngleVal" class="tabular-nums text-indigo-700">40°</span></label>
+                <input id="l3LightAngle" type="range" min="0" max="360" step="5" value="40" class="w-full accent-amber-500" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 flex justify-between"><span>Інтенсивність світла</span><span id="l3LightIntVal" class="tabular-nums text-indigo-700">1.0</span></label>
+                <input id="l3LightInt" type="range" min="0.3" max="1.6" step="0.1" value="1.0" class="w-full accent-amber-500" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-slate-700 cursor-pointer pt-1">
+                <input id="l3ShowShadow" type="checkbox" checked class="w-4 h-4 accent-indigo-600" />
+                <span>Показувати тінь і сітку підлоги</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12-question Quiz -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Тест для самоперевірки (12 запитань)</h3>
+              <p class="text-xs text-slate-500">Результат автоматично зберігається для учителя.</p>
+            </div>
+            <div id="l3QuizScoreBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Результат: 0 / 12</div>
+          </div>
+          <div id="l3QuizContainer" class="space-y-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button id="l3QuizResetBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">Скинути тест</button>
+            <button type="button" data-l3next="lab" class="l3-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              Далі: 3. Практичне завдання →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRACTICAL TASK -->
+      <section id="l3TabLab" class="l3-tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 text-sm text-slate-700">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Практичне завдання: налаштування сцени</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Частина А — швидка автоперевірка вибору параметрів. Частина Б — посилання на вашу практичну роботу (Tinkercad / Spline / Google Диск).</p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <label class="font-semibold text-slate-800 block">1. Потрібно створити поліровану металеву кулю (хром). Які значення Roughness і Metallic обрати?</label>
+              <select id="l3LabQ1" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <option value="">— Оберіть відповідь —</option>
+                <option value="a">Roughness = 0.9, Metallic = 0.0</option>
+                <option value="b">Roughness = 0.1, Metallic = 1.0</option>
+                <option value="c">Roughness = 0.5, Metallic = 0.2</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <label class="font-semibold text-slate-800 block">2. Яке джерело світла найкраще підійде для імітації м'якого денного світла з вікна?</label>
+              <select id="l3LabQ2" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <option value="">— Оберіть відповідь —</option>
+                <option value="a">Point (точкове)</option>
+                <option value="b">Spot (прожектор)</option>
+                <option value="c">Area (площина)</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <label class="font-semibold text-slate-800 block">3. Який рушій рендерингу у Blender дає найвищий фотореалізм завдяки трасуванню променів?</label>
+              <select id="l3LabQ3" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                <option value="">— Оберіть відповідь —</option>
+                <option value="a">Cycles</option>
+                <option value="b">Eevee</option>
+                <option value="c">Workbench</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="l3CheckLabBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Перевірити відповіді</button>
+            <span id="l3LabResult" class="text-xs font-bold text-slate-700"></span>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-3">
+            <div>
+              <label for="l3PracticeUrl" class="block text-xs font-bold text-slate-800 mb-1">🔗 Посилання на виконану роботу (для перевірки вчителем)</label>
+              <input id="l3PracticeUrl" type="url" placeholder="https://www.tinkercad.com/... або https://drive.google.com/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <p class="text-[11px] text-slate-500 mt-1">Вставте посилання на ваш проєкт у Tinkercad, Spline, Sketchfab або скріншот/файл на Google Диску (із доступом «Усі, хто має посилання»).</p>
+            </div>
+            <div>
+              <label for="l3PracticeNote" class="block text-xs font-bold text-slate-800 mb-1">Короткий опис вашої сцени (необов'язково)</label>
+              <textarea id="l3PracticeNote" rows="3" placeholder="Опишіть, які об'єкти, матеріали та тип освітлення ви використали..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" data-l3next="hw" class="l3-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              Далі: 4. Домашнє завдання →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HOMEWORK -->
+      <section id="l3TabHw" class="l3-tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-slate-900">Домашнє завдання</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900">Базовий рівень</div>
+              <label class="flex items-start gap-2.5 text-xs cursor-pointer"><input type="checkbox" class="l3-hw-cb mt-0.5 w-4 h-4 accent-emerald-600" data-hw="read" /><span>Опрацювати матеріал підручника (с. 105–106) та конспект уроку.</span></label>
+              <label class="flex items-start gap-2.5 text-xs cursor-pointer"><input type="checkbox" class="l3-hw-cb mt-0.5 w-4 h-4 accent-emerald-600" data-hw="quiz" /><span>Пройти тест із 12 запитань на вкладці «2. Інтерактивні вправи» (бажано на 9+ балів).</span></label>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2">
+              <div class="font-bold text-indigo-900">Творчий рівень</div>
+              <label class="flex items-start gap-2.5 text-xs cursor-pointer"><input type="checkbox" class="l3-hw-cb mt-0.5 w-4 h-4 accent-indigo-600" data-hw="scene" /><span>У браузерному 3D-редакторі (Tinkercad або Spline) чи у Blender створіть просту композицію з 3 примітивів, призначте різні кольори/матеріали та додайте посилання у вкладці 3.</span></label>
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button type="button" data-l3next="reflect" class="l3-next-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+              Далі: 5. Рефлексія →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: REFLECTION -->
+      <section id="l3TabReflect" class="l3-tab-panel hidden space-y-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 text-sm text-slate-700">
+          <h3 class="text-base font-bold text-slate-900">Рефлексія та самооцінка</h3>
+          <div>
+            <div class="text-xs font-semibold text-slate-700 mb-2">Наскільки зрозумілою була тема уроку? (1 — складно, 5 — усе зрозуміло)</div>
+            <div id="l3ReflectRates" class="flex gap-2">
+              <button type="button" data-rate="1" class="l3-rate-btn w-10 h-10 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 transition">1</button>
+              <button type="button" data-rate="2" class="l3-rate-btn w-10 h-10 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 transition">2</button>
+              <button type="button" data-rate="3" class="l3-rate-btn w-10 h-10 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 transition">3</button>
+              <button type="button" data-rate="4" class="l3-rate-btn w-10 h-10 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 transition">4</button>
+              <button type="button" data-rate="5" class="l3-rate-btn w-10 h-10 rounded-xl border border-slate-200 font-bold text-slate-600 hover:bg-slate-100 transition">5</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="l3ReflectBest" class="block text-xs font-semibold text-slate-700 mb-1">Що було найцікавішим?</label>
+              <textarea id="l3ReflectBest" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+            <div>
+              <label for="l3ReflectHard" class="block text-xs font-semibold text-slate-700 mb-1">Що викликало труднощі?</label>
+              <textarea id="l3ReflectHard" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button id="l3MarkDoneBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+              ✓ Позначити Урок 3 як пройдений
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
   </main>
 
   <!-- FOOTER -->
   <footer class="border-t border-slate-200 bg-white mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
       <div>
-        Джерело КТП: Орієнтовне календарно-тематичне планування, модуль «Тривимірне моделювання» (35 год.), 10(11) клас · Мацаєнко С.В. ©
+        Інтерактивний навчальний курс «Тривимірне моделювання» (11 клас)
       </div>
       <div>
-        Наказ МОН України № 1407 від 23 жовтня 2017 року
+        © 2027 · <a href="mailto:lubenec13@gmail.com" class="hover:text-indigo-600 underline">lubenec13@gmail.com</a>
       </div>
     </div>
   </footer>
@@ -1483,6 +1918,7 @@ service cloud.firestore {
     let roster = {}; // { [key]: { key, name, className, code, updatedAt, lessons: { [id]: meta } } }
     let isTeacherView = false;
     let teacherViewMode = 'list'; // 'list' | 'matrix'
+    let expandedTopics = {}; // Collapsed by default on home page
     let teacherSearch = '';
     let teacherAccessFilter = 'all';
     const ALLOWLIST_KEY = '3d_modeling_11_allowlist_v1';
@@ -1986,6 +2422,7 @@ service cloud.firestore {
                   ${m.date ? `<span class="text-[11px] text-slate-500 tabular-nums">${escapeHtml(m.date)}</span>` : ''}
                   ${l.id === 1 ? `<button type="button" class="open-l1-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
                   ${l.id === 2 ? `<button type="button" class="open-l2-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
+                  ${l.id === 3 ? `<button type="button" class="open-l3-app-btn px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">Інтерактив</button>` : ''}
                   <button type="button" class="open-lesson-btn text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition" data-id="${l.id}">
                     Деталі →
                   </button>
@@ -1994,28 +2431,41 @@ service cloud.firestore {
             </article>`;
         }).join('');
 
+        const hasSearch = (document.getElementById('searchInput')?.value || '').trim().length > 0;
+        const isOpen = hasSearch || !!expandedTopics[topic.id];
         return `
           <div class="space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3 rounded-2xl border ${topic.border} ${topic.headerBg}">
+            <button type="button" data-topic-toggle="${topic.id}" class="topic-toggle-btn w-full text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3.5 rounded-2xl border ${topic.border} ${topic.headerBg} hover:shadow-sm transition cursor-pointer">
               <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/80 text-slate-600 text-xs font-bold shrink-0">${isOpen ? '▾' : '▸'}</span>
                 <span class="w-3 h-3 rounded-full shrink-0 ${topic.dot}"></span>
                 <h2 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(topic.name)}</h2>
               </div>
               <span class="text-xs font-semibold text-slate-600 tabular-nums shrink-0">
                 ${items.length} ур. · пройдено ${doneInTopic}/${items.length}
               </span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            </button>
+            <div class="${isOpen ? '' : 'hidden'} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               ${cardsHtml}
             </div>
           </div>`;
       }).join('');
 
+      container.querySelectorAll('.topic-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = Number(btn.dataset.topicToggle);
+          expandedTopics[tid] = !expandedTopics[tid];
+          renderCards();
+        });
+      });
       container.querySelectorAll('.open-l1-app-btn').forEach(btn => {
         btn.addEventListener('click', () => openLesson1View());
       });
       container.querySelectorAll('.open-l2-app-btn').forEach(btn => {
         btn.addEventListener('click', () => openLesson2View());
+      });
+      container.querySelectorAll('.open-l3-app-btn').forEach(btn => {
+        btn.addEventListener('click', () => openLesson3View());
       });
       container.querySelectorAll('.open-lesson-btn').forEach(btn => {
         btn.addEventListener('click', () => openModal(Number(btn.dataset.id)));
@@ -2288,6 +2738,8 @@ service cloud.firestore {
       if (l1) l1.classList.add('hidden');
       const l2 = document.getElementById('lesson2View');
       if (l2) l2.classList.add('hidden');
+      const l3 = document.getElementById('lesson3View');
+      if (l3) l3.classList.add('hidden');
       document.getElementById('toggleTeacherViewLabel').textContent = show ? 'До списку уроків' : 'Кабінет учителя';
       if (show) renderTeacherCabinet();
     }
@@ -2504,6 +2956,7 @@ service cloud.firestore {
             ${meta.reflection && meta.reflection.hard ? `<div class="text-[11px] text-rose-700 mt-0.5">Складно: ${escapeHtml(meta.reflection.hard)}</div>` : ''}
             ${meta.practiceScore !== undefined ? `<div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">Практична: ${meta.practiceScore} / ${meta.practiceTotal || 3}</div>` : ''}
             ${meta.practiceNote ? `<div class="text-[11px] text-slate-600 mt-0.5">Опис практичної: ${escapeHtml(meta.practiceNote)}</div>` : ''}
+            ${meta.practiceUrl ? `<div class="text-[11px] mt-1"><a href="${escapeHtml(meta.practiceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 underline font-semibold">🔗 Відкрити роботу учня ↗</a></div>` : ''}
             ${meta.date ? `<div class="text-[11px] text-slate-500 mt-1">Дата: ${escapeHtml(meta.date)}</div>` : ''}
             ${meta.teacherNote ? `<div class="text-[11px] text-indigo-700 mt-1">Нотатка: ${escapeHtml(meta.teacherNote)}</div>` : ''}
           </div>`;
@@ -2694,6 +3147,8 @@ service cloud.firestore {
       isTeacherView = false;
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
+      const l3_1 = document.getElementById('lesson3View');
+      if (l3_1) l3_1.classList.add('hidden');
       document.getElementById('lesson1View').classList.remove('hidden');
       document.getElementById('toggleTeacherViewLabel').textContent = 'Кабінет учителя';
       updateL1Topology();
@@ -3049,6 +3504,8 @@ service cloud.firestore {
       document.getElementById('studentView').classList.add('hidden');
       document.getElementById('teacherView').classList.add('hidden');
       document.getElementById('lesson1View').classList.add('hidden');
+      const l3_2 = document.getElementById('lesson3View');
+      if (l3_2) l3_2.classList.add('hidden');
       document.getElementById('lesson2View').classList.remove('hidden');
       document.getElementById('toggleTeacherViewLabel').textContent = 'Кабінет учителя';
       renderL2Quiz();
@@ -3479,5 +3936,289 @@ service cloud.firestore {
       });
     });
   </script>
+
+  <script>
+    // ==================== LESSON 3: SCENES, MATERIALS, LIGHTING & RENDERING ====================
+    const L3_QUIZ = [
+      { q: 'Що таке 3D-сцена?', opts: ['Звичайне растрове фото', 'Віртуальний простір з об’єктами, світлом і камерами', 'Список текстових команд', 'Лише набір вершин без координат'], ans: 1 },
+      { q: 'З яких трьох основних елементів складається полігональний меш-об’єкт?', opts: ['Пікселів, шарів і масок', 'Вершин, ребер і граней', 'Кісток, камер і ламп', 'Текстур, шрифтів і кольорів'], ans: 1 },
+      { q: 'Який параметр PBR-матеріалу робить поверхню дзеркальною або матовою?', opts: ['Base Color', 'Emission', 'Roughness (шорсткість)', 'Metallic'], ans: 2 },
+      { q: 'Значення Metallic = 1.0 означає, що поверхня є:', opts: ['Повністю матовою пластмасою', 'Склом', 'Чистим металом', 'Джерелом світла'], ans: 2 },
+      { q: 'Який параметр відповідає за власне світіння об’єкта?', opts: ['Emission', 'Roughness', 'Normal', 'Alpha'], ans: 0 },
+      { q: 'Яка текстура створюється математичною формулою та не втрачає чіткості при наближенні?', opts: ['Растрова', 'Процедурна', 'Фотографічна', 'Бінарна'], ans: 1 },
+      { q: 'Для чого потрібна UV-розгортка?', opts: ['Щоб додати звук у сцену', 'Щоб коректно накласти 2D-зображення на 3D-модель', 'Щоб прискорити комп’ютер', 'Щоб створити тінь'], ans: 1 },
+      { q: 'Яке джерело світла створює паралельні промені, як сонце?', opts: ['Point', 'Spot', 'Sun', 'Area'], ans: 2 },
+      { q: 'Яке джерело світла найкраще імітує студійний софтбокс або вікно?', opts: ['Area', 'Point', 'Sun', 'Spot'], ans: 0 },
+      { q: 'Скільки джерел світла у класичній студійній схемі освітлення?', opts: ['Одне', 'Два', 'Три (Key, Fill, Rim)', 'П’ять'], ans: 2 },
+      { q: 'Що визначає камера у 3D-сцені?', opts: ['Швидкість процесора', 'Колір об’єкта', 'Точку зору, кут огляду та кадр фінального зображення', 'Форму полігонів'], ans: 2 },
+      { q: 'Який рушій рендерингу у Blender працює в реальному часі (швидший)?', opts: ['Cycles', 'Eevee', 'Photoshop', 'Inkscape'], ans: 1 }
+    ];
+
+    function setL3Tab(tabName) {
+      document.querySelectorAll('.l3-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.l3-tab-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const map = { theory: 'l3TabTheory', practice: 'l3TabPractice', lab: 'l3TabLab', hw: 'l3TabHw', reflect: 'l3TabReflect' };
+      const panel = document.getElementById(map[tabName]);
+      if (panel) panel.classList.remove('hidden');
+      const activeBtn = document.querySelector(`.l3-tab-btn[data-l3tab="${tabName}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-600', 'text-white');
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+      if (tabName === 'practice') drawL3Canvas();
+      refreshL3TabChecks();
+    }
+
+    function refreshL3TabChecks() {
+      const doneTabs = (getMeta(3).completedTabs) || {};
+      document.querySelectorAll('.l3-tab-btn').forEach(b => {
+        const key = b.dataset.l3tab;
+        const chk = b.querySelector('.l3-tab-check');
+        if (!chk) return;
+        chk.classList.toggle('hidden', !doneTabs[key]);
+      });
+    }
+
+    function drawL3Canvas() {
+      const canvas = document.getElementById('l3SceneCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const color = document.getElementById('l3MatColor').value;
+      const rough = parseFloat(document.getElementById('l3Rough').value);
+      const metal = parseFloat(document.getElementById('l3Metal').value);
+      const angleDeg = parseFloat(document.getElementById('l3LightAngle').value);
+      const intensity = parseFloat(document.getElementById('l3LightInt').value);
+      const showShadow = document.getElementById('l3ShowShadow').checked;
+
+      document.getElementById('l3MatColorLabel').textContent = color;
+      document.getElementById('l3RoughVal').textContent = rough.toFixed(2);
+      document.getElementById('l3MetalVal').textContent = metal.toFixed(2);
+      document.getElementById('l3LightAngleVal').textContent = `${angleDeg}°`;
+      document.getElementById('l3LightIntVal').textContent = intensity.toFixed(1);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(0.62, '#1e293b');
+      bgGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h * 0.46, r = 74;
+      const rad = (angleDeg * Math.PI) / 180;
+      const lx = Math.cos(rad), ly = -Math.sin(rad);
+
+      if (showShadow) {
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = 1;
+        for (let i = -5; i <= 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * 48, h * 0.72);
+          ctx.lineTo(cx + i * 88, h);
+          ctx.stroke();
+        }
+        for (let y = h * 0.74; y < h; y += 22) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        const sx = cx - lx * 34;
+        const shGrad = ctx.createRadialGradient(sx, cy + r + 14, 6, sx, cy + r + 14, 72 + rough * 18);
+        shGrad.addColorStop(0, 'rgba(0,0,0,0.58)');
+        shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.ellipse(sx, cy + r + 14, 76, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Base sphere gradient
+      const hx = cx + lx * r * 0.42;
+      const hy = cy + ly * r * 0.42;
+      const sphereGrad = ctx.createRadialGradient(hx, hy, r * 0.08, cx, cy, r);
+      const specStrength = Math.min(1, (1 - rough * 0.85) * intensity * (0.45 + metal * 0.55));
+      sphereGrad.addColorStop(0, `rgba(255,255,255,${specStrength.toFixed(2)})`);
+      sphereGrad.addColorStop(0.28 + rough * 0.25, color);
+      sphereGrad.addColorStop(1, metal > 0.5 ? '#020617' : '#0f172a');
+      ctx.fillStyle = sphereGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Light source indicator dot
+      const dotX = cx + lx * 128;
+      const dotY = cy + ly * 95;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251,191,36,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const look = rough < 0.25 ? (metal > 0.6 ? 'полірований метал' : 'глянцевий пластик') : (rough > 0.75 ? 'матова поверхня' : 'напівматова поверхня');
+      document.getElementById('l3CanvasCaption').textContent = `Вигляд матеріалу: ${look} · інтенсивність світла ×${intensity.toFixed(1)}`;
+    }
+
+    function renderL3Quiz() {
+      const box = document.getElementById('l3QuizContainer');
+      if (!box) return;
+      const m = getMeta(3);
+      const savedAns = m.quizAnswers || {};
+      let correctCount = 0;
+      L3_QUIZ.forEach((item, idx) => {
+        if (savedAns[idx] === item.ans) correctCount++;
+      });
+      document.getElementById('l3QuizScoreBadge').textContent = `Результат: ${correctCount} / ${L3_QUIZ.length}`;
+      box.innerHTML = L3_QUIZ.map((item, idx) => {
+        const picked = savedAns[idx];
+        const optsHtml = item.opts.map((opt, oIdx) => {
+          let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+          if (picked !== undefined) {
+            if (oIdx === item.ans) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold';
+            else if (oIdx === picked && picked !== item.ans) cls = 'border-rose-400 bg-rose-50 text-rose-800';
+          }
+          return `<button type="button" data-q="${idx}" data-o="${oIdx}" class="l3-q-opt text-left px-3 py-2 rounded-xl border text-xs transition ${cls}">${escapeHtml(opt)}</button>`;
+        }).join('');
+        return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-bold text-slate-900">${idx + 1}. ${escapeHtml(item.q)}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div></div>`;
+      }).join('');
+      box.querySelectorAll('.l3-q-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          const meta = getMeta(3);
+          meta.quizAnswers = meta.quizAnswers || {};
+          meta.quizAnswers[qi] = oi;
+          let sc = 0;
+          L3_QUIZ.forEach((it, i) => { if (meta.quizAnswers[i] === it.ans) sc++; });
+          meta.quizScore = sc;
+          saveState();
+          renderL3Quiz();
+        });
+      });
+    }
+
+    function openLesson3View() {
+      document.getElementById('studentView').classList.add('hidden');
+      document.getElementById('teacherView').classList.add('hidden');
+      document.getElementById('lesson1View').classList.add('hidden');
+      document.getElementById('lesson2View').classList.add('hidden');
+      document.getElementById('lesson3View').classList.remove('hidden');
+      const m = getMeta(3);
+      document.getElementById('l3PracticeUrl').value = m.practiceUrl || '';
+      document.getElementById('l3PracticeNote').value = m.practiceNote || '';
+      const r = m.reflection || {};
+      document.getElementById('l3ReflectBest').value = r.best || '';
+      document.getElementById('l3ReflectHard').value = r.hard || '';
+      document.querySelectorAll('.l3-rate-btn').forEach(b => {
+        const active = Number(b.dataset.rate) === Number(r.rate);
+        b.classList.toggle('bg-amber-400', active);
+        b.classList.toggle('text-slate-900', active);
+        b.classList.toggle('border-amber-500', active);
+      });
+      renderL3Quiz();
+      setL3Tab('theory');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLesson3View() {
+      document.getElementById('lesson3View').classList.add('hidden');
+      document.getElementById('studentView').classList.remove('hidden');
+      render();
+    }
+
+    function bindLesson3Events() {
+      document.getElementById('l3BackBtn').addEventListener('click', closeLesson3View);
+      document.querySelectorAll('.l3-tab-btn').forEach(b => {
+        b.addEventListener('click', () => setL3Tab(b.dataset.l3tab));
+      });
+      document.querySelectorAll('.l3-next-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const curPanel = b.closest('.l3-tab-panel');
+          const keyMap = { l3TabTheory: 'theory', l3TabPractice: 'practice', l3TabLab: 'lab', l3TabHw: 'hw', l3TabReflect: 'reflect' };
+          const curKey = keyMap[curPanel.id];
+          const m = getMeta(3);
+          m.completedTabs = m.completedTabs || {};
+          if (curKey) m.completedTabs[curKey] = true;
+          saveState();
+          setL3Tab(b.dataset.l3next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      ['l3MatColor', 'l3Rough', 'l3Metal', 'l3LightAngle', 'l3LightInt', 'l3ShowShadow'].forEach(id => {
+        document.getElementById(id).addEventListener('input', drawL3Canvas);
+      });
+      document.getElementById('l3QuizResetBtn').addEventListener('click', () => {
+        const m = getMeta(3);
+        m.quizAnswers = {};
+        m.quizScore = 0;
+        saveState();
+        renderL3Quiz();
+      });
+      document.getElementById('l3CheckLabBtn').addEventListener('click', () => {
+        const a1 = document.getElementById('l3LabQ1').value;
+        const a2 = document.getElementById('l3LabQ2').value;
+        const a3 = document.getElementById('l3LabQ3').value;
+        let sc = 0;
+        if (a1 === 'b') sc++;
+        if (a2 === 'c') sc++;
+        if (a3 === 'a') sc++;
+        const m = getMeta(3);
+        m.practiceScore = sc;
+        m.practiceTotal = 3;
+        saveState();
+        document.getElementById('l3LabResult').textContent = `Правильних відповідей: ${sc} / 3`;
+      });
+      document.getElementById('l3PracticeUrl').addEventListener('input', e => {
+        getMeta(3).practiceUrl = e.target.value.trim();
+        saveState();
+      });
+      document.getElementById('l3PracticeNote').addEventListener('input', e => {
+        getMeta(3).practiceNote = e.target.value;
+        saveState();
+      });
+      document.querySelectorAll('.l3-rate-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const m = getMeta(3);
+          m.reflection = m.reflection || {};
+          m.reflection.rate = Number(b.dataset.rate);
+          saveState();
+          document.querySelectorAll('.l3-rate-btn').forEach(x => {
+            const act = x === b;
+            x.classList.toggle('bg-amber-400', act);
+            x.classList.toggle('text-slate-900', act);
+            x.classList.toggle('border-amber-500', act);
+          });
+        });
+      });
+      document.getElementById('l3ReflectBest').addEventListener('input', e => {
+        const m = getMeta(3); m.reflection = m.reflection || {}; m.reflection.best = e.target.value; saveState();
+      });
+      document.getElementById('l3ReflectHard').addEventListener('input', e => {
+        const m = getMeta(3); m.reflection = m.reflection || {}; m.reflection.hard = e.target.value; saveState();
+      });
+      document.getElementById('l3MarkDoneBtn').addEventListener('click', () => {
+        const m = getMeta(3);
+        m.done = true;
+        m.completedTabs = m.completedTabs || {};
+        m.completedTabs.reflect = true;
+        saveState();
+        refreshL3TabChecks();
+        showToast('Урок № 3 позначено як пройдений!');
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindLesson3Events);
+    } else {
+      bindLesson3Events();
+    }
+  </script>
+
 </body>
 </html>
